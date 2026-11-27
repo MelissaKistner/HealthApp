@@ -40,6 +40,10 @@ kotlin {
             implementation(libs.androidx.sqlite.bundled)
             implementation(libs.kotlinx.datetime)
         }
+        // Tests laufen auf dem iOS-Simulator (siehe src/iosTest), dort gibt es eine In-Memory-Datenbank ohne Context.
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+        }
     }
 }
 

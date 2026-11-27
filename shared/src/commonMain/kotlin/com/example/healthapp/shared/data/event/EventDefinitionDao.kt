@@ -22,6 +22,10 @@ interface EventDefinitionDao {
     @Query("SELECT * FROM event_definitions WHERE archivedAt IS NULL ORDER BY name")
     fun observeAll(): Flow<List<EventDefinitionEntity>>
 
+    /** Sucht eine Eventdefinition anhand ihrer ID, auch wenn sie archiviert ist. Gibt es keine, kommt `null`. */
+    @Query("SELECT * FROM event_definitions WHERE id = :id LIMIT 1")
+    suspend fun getById(id: String): EventDefinitionEntity?
+
     /**
      * Löscht eine Definition endgültig. Vorsicht: Laut Konzept werden Definitionen eigentlich
      * archiviert statt gelöscht. Diese Funktion ist vorerst nur für Aufräumfälle gedacht.

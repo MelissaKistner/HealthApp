@@ -22,6 +22,10 @@ interface QuickNoteDao {
     @Query("SELECT * FROM quick_notes ORDER BY enteredAt DESC")
     fun observeAll(): Flow<List<QuickNoteEntity>>
 
+    // Quicknote wird nach ID gesucht, ist sie nicht vothanden, dann null
+    @Query("SELECT * FROM quick_notes WHERE id = :id LIMIT 1")
+    suspend fun getById(id: String): QuickNoteEntity?
+
     @Query("DELETE FROM quick_notes WHERE id = :id")
-    suspend fun deleteById(id: String)
+    suspend fun deleteById(id: String): Int
 }

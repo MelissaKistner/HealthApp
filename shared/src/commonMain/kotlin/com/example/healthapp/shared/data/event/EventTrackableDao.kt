@@ -2,14 +2,13 @@ package com.example.healthapp.shared.data.event
 
 import androidx.room.Dao
 import androidx.room.Insert
-import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface EventTrackableDao {
-    // legt eine Verknüpfung an - wenn es sie schon gibt, passiert nichts
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    // legt eine Verknüpfung an - gibt es sie schon, bricht Room mit einem Fehler ab (kein stilles Ignorieren)
+    @Insert
     suspend fun insert(link: EventTrackableEntity)
 
     // Zeigt die IDs aller Trackables, zu denen Events gehören
