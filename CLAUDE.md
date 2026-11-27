@@ -19,7 +19,8 @@ Produktvision und Entscheidungen: `docs/PROJECT_VISION.md` (maßgeblich bei Konf
 - Kein Diagnosewerkzeug. Keine Kausalbehauptungen, medizinisch vorsichtige Sprache.
 - "Trackable" nicht als "Krankheit" bezeichnen oder modellieren (UI-Begriff noch offen).
 - Erfassen vor Einordnen: Die Schnellerfassung darf nie an fehlenden Angaben scheitern.
-  Der Originaltext einer Eingabe geht nie verloren (er wird als `note` ins Event übernommen).
+  Der Originaltext einer QuickNote bleibt bei der Bearbeitung erhalten (im Freitextfeld vorbelegt), bis die
+  Nutzerin ihn aktiv ändert oder löscht.
 - Erinnerungen und Hinweise ohne Druck und ohne Schuldzuweisung.
 - Barrierefreiheit ist Produktziel: große Touchflächen, eindeutige Beschriftung,
   `contentDescription` für jedes Symbol.
@@ -34,8 +35,12 @@ Produktvision und Entscheidungen: `docs/PROJECT_VISION.md` (maßgeblich bei Konf
   einem Trackable (Fallback: "Sonstiges", Systemeintrag mit fester ID, nicht löschbar, wird erst bei
   Bedarf angelegt, auch zusammen mit anderen Trackables wählbar); Ereigniszeitpunkt getrennt
   vom Erfassungszeitpunkt (`recordedAt` = Eingabezeitpunkt der QuickNote); optionale geschätzte Dauer
-  (im Kalender an allen berührten Tagen); `note` = vollständiger Originaltext der QuickNote.
+  (im Kalender an allen berührten Tagen); `note` = Freitext des Freitext-Events (Typ `GENERAL`); bei QuickNotes zunächst deren Text, frei änderbar.
 - Trackable: gruppiert Events (Tagebuch), hat keine Felder. Archivieren statt löschen.
+  Es besitzt zusätzlich eine konfigurierbare Erfassungsmaske aus Bausteinen (Baustein = EventDefinition,
+  Reihenfolge einstellbar). Die Konfiguration bestimmt, was erfasst werden kann, nicht was erfasst werden muss.
+  Ein Speichern kann mehrere Events erzeugen (eine Transaktion); nicht ausgefüllte Bausteine erzeugen keine Events.
+  Details: `docs/DATA_MODEL.md`, Abschnitt 3a.
 - Vollständiges Datenmodell und Umsetzungsstufen: `docs/DATA_MODEL.md`.
 - Day: berechnete Zusammenfassung für den Kalender, keine eigene Tabelle
   (außer bewusst anders entschieden).

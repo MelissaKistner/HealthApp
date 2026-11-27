@@ -6,7 +6,7 @@ Stand: 11.11.2026 (Datenbank-Version 6). Ergänzt `docs/PROJECT_VISION.md` (Absc
 
 - **Jede Person passt die App an die eigene Gesundheitssituation an.** Der Weg dahin: eigene *Eventdefinitionen* mit eigenen Feldern, gruppiert in eigenen *Trackables*. Vorgegebene Definitionen und Vorlagen sind nur ein Start-Set und immer änderbar.
 - **Datengetrieben statt Unterklassen.** "Blutdruck" und "Kopfschmerzen" unterscheiden sich in ihren Feldern, nicht im Verhalten. Neue Messungen sind neue Daten, kein neuer Code.
-- **Events und Trackables sind eigenständig.** Felder gehören zur Eventdefinition. Ein Trackable ist eine Gruppierung bzw. ein Tagebuch ohne eigene Felder.
+- **Events und Trackables sind eigenständig.** Felder gehören zur Eventdefinition. Ein Trackable ist eine Gruppierung bzw. ein Tagebuch ohne eigene Felder. Es legt aber fest, welche Bausteine (Definitionen) seine Erfassungsmaske anbietet (Abschnitt 3a).
 - **Definition und Wert sind getrennt.** Definitionen beschreiben, welche Felder es gibt. Werte stehen im Event.
 - **Alles optional.** Fehlt ein Wert, ist das Feld nicht erfasst. Die Schnellerfassung braucht keine Felder.
 - **Ausblenden statt löschen.** Trackables, Definitionen und Begriffe werden archiviert. Die Daten bleiben abrufbar.
@@ -36,7 +36,7 @@ Die Namen werden in der Datenbank als Text gespeichert und dürfen später nicht
 | `QuickNote` (vorhanden) | `id`, `text`, `enteredAt`, `updatedAt` | Freie, schnelle Texteingabe, auch mit mehreren Beschwerden. Der Text wird nur mit `trim()` gekürzt. Wird erst nach bestätigter, erfolgreicher Umwandlung gelöscht. |
 | `EventDefinition` | `id`, `name`, `eventType`, `fieldsJson`, `isPredefined`, `archivedAt?`, `updatedAt` | Der Katalog. Liefert Typ und Felder. |
 | `TermAssignment` | `term` (normalisiert), `definitionId`, `useCount`, `lastUsedAt` | Primärschlüssel (`term`, `definitionId`). Lernt "Text → Definition". |
-| `Event` | `id`, `definitionId`, `occurredAt`, `recordedAt`, `durationMinutes?`, `note?`, `valuesJson`, `updatedAt` | Ein erfasstes Ereignis. Dauer gilt für alle Typen. `note` enthält den vollständigen, unveränderten Originaltext der QuickNote und ist danach frei bearbeitbar. |
+| `Event` | `id`, `definitionId`, `occurredAt`, `recordedAt`, `durationMinutes?`, `note?`, `valuesJson`, `updatedAt` | Ein erfasstes Ereignis. Dauer gilt für alle Typen. `note` ist ein freier Text. Beim Freitext-Event (Typ `GENERAL`) enthält es den Text der Nutzerin, bei einer QuickNote zunächst deren Originaltext, danach frei änderbar. Strukturierte Events (Schmerz, Medikament) lassen `note` normalerweise leer. |
 | `Trackable` | `id`, `name`, `isSystem`, `archivedAt?`, `updatedAt` | "Sonstiges" hat `isSystem = true`, ist nicht archivierbar und nicht löschbar. |
 | `EventTrackable` | `eventId`, `trackableId` | Verknüpfung (n:m). Primärschlüssel (`eventId`, `trackableId`). |
 
@@ -44,9 +44,29 @@ Regeln, die der Code prüft (nicht die Datenbank):
 - Ein Event gehört immer zu mindestens einem Trackable (Fallback "Sonstiges").
 - Die Umwandlung QuickNote → Event läuft in einer Transaktion: Definition bestimmen, Event anlegen, Trackables verknüpfen, Zuordnung lernen, QuickNote löschen.
 - Eine QuickNote bleibt erhalten, bis die Nutzerin die Zuordnung ausdrücklich abschließt. Sie wird erst gelöscht, wenn die Umwandlung erfolgreich abgeschlossen ist. Bei Fehler oder Abbruch bleibt sie erhalten.
-- Aus einer QuickNote können mehrere Events entstehen (z. B. "Komischer Schwindel, Ausschlag und Herzrasen"). Jedes Event bekommt eine eigene ID und eine eigene Definition. `note` enthält bei jedem dieser Events den vollständigen Originaltext (bewusst kopiert, siehe Abschnitt 8).
+- Aus einer QuickNote können mehrere Events entstehen (z. B. "Komischer Schwindel, Ausschlag und Herzrasen"). Jedes Event bekommt eine eigene ID und eine eigene Definition. Der QuickNote-Text wird in der Erfassungsmaske im Freitextfeld vorbelegt. Maßgeblich ist der endgültige Text der Nutzerin (siehe Abschnitt 3a).
 - `recordedAt` übernimmt `QuickNote.enteredAt`. Den Zeitpunkt der Umwandlung trägt `updatedAt`.
 - **"Sonstiges"** ist ein eigenständiges System-Trackable mit fester, nie zu ändernder ID (`SystemTrackableIds.OTHER`, `00000000-0000-0000-0000-000000000001`). Es wird erst angelegt, wenn es gebraucht wird (per Suche nach der ID, nicht beim Anlegen der Datenbank). Eine leere Trackable-Liste bedeutet nur im bewusst abgeschlossenen Zuordnungsprozess "Sonstiges". Es darf auch zusammen mit anderen Trackables gewählt werden (z. B. "Migräne" und "Sonstiges"). Die Anlage muss sowohl bei leerer Liste als auch bei enthaltener `OTHER`-ID sichergestellt werden. Der Anzeigename "Sonstiges" ist ein Arbeitstitel und noch nicht endgültig.
+
+## 3a. Erfassungsmaske eines Trackables (Beschluss 27.11.2026, noch nicht umgesetzt)
+
+Ein Trackable ist zugleich eine individuell konfigurierbare Erfassungsoberfläche. Vorgefertigte Vorlagen (z. B. Migräne, Menstruation, Allergien, Schlaf) bringen sinnvolle Bausteine mit und sind sofort verwendbar. Die Nutzerin kann Bausteine hinzufügen, entfernen und in der Reihenfolge ändern.
+
+**Beschlossen:**
+- **Ein Baustein ist genau eine EventDefinition.** Keine zusätzliche Abstraktionsebene.
+- **Geplante Tabelle `TrackableBlock`** (Arbeitsname): `trackableId`, `definitionId`, `position`. Primärschlüssel (`trackableId`, `definitionId`). Baustein hinzufügen/entfernen heißt Zeile anlegen/löschen. Bereits gespeicherte Events bleiben dabei unverändert, weil sie nur an der Definition hängen. Bis zur Umsetzung gibt es keine Entity und keine Migration.
+- **Vorlagen liegen im Code** und legen beim Anlegen eines Trackables die Bausteine an. Die Definitionen werden **je Trackable kopiert**, nicht geteilt. So bleibt jedes Trackable unabhängig anpassbar (z. B. andere Skala). Auswertungen über alle Schmerzwerte trackable-übergreifend sind nicht vorgesehen. Wichtig sind zeitliche Überschneidungen zwischen Trackables.
+- **Medikamente:** Es gibt eine allgemeine Medikament-Definition (Typ `MEDICATION`). Der Medikamentenname ist ein Wert (Feldart `Terms`), nicht eine eigene Definition. Dosierung und Wirkung sind weitere Felder. Die Medikamenten-Statistik hängt am Typ `MEDICATION`, nicht an der einzelnen Definition.
+- **Freitext/Notiz** ist kein konfigurierbarer Baustein, sondern ein fester Teil jeder Maske (unten, nicht entfernbar). Bei vorhandenem Text entsteht ein eigenes Freitext-Event (`GENERAL`, Text in `note`). Der Text wird nicht in andere Events kopiert. Die dafür nötige System-Definition mit fester ID wird erst bei Bedarf angelegt (analog zu "Sonstiges").
+- **Alles optional.** Die Konfiguration bestimmt, was erfasst werden kann, nicht was erfasst werden muss. Nicht ausgefüllte Bausteine erzeugen keine Events. Eine reine Notiz reicht zum Speichern.
+- **Ein Speichern, mehrere Events, eine Transaktion.** Geplant: `saveEventDrafts(drafts, sourceQuickNoteId?)`. Eine QuickNote wird zuletzt gelöscht, erst nach erfolgreichem Speichern aller Events.
+- **QuickNote → Maske:** Die Nutzerin wählt ein Trackable, dessen Maske öffnet sich, der QuickNote-Text ist im Freitextfeld vorbelegt. Sie darf ihn ändern, ergänzen oder entfernen und weitere Bausteine ausfüllen. Der endgültige Text ist maßgeblich. Die QuickNote gilt auch dann als verarbeitet, wenn der Originaltext entfernt wurde.
+- **Zeitpunkt:** Ein Zeitpunkt für den ganzen Erfassungsvorgang, nicht je Baustein. `occurredAt` ist vorbelegt und einmal änderbar. Bei einer QuickNote ist `recordedAt` deren Eingabezeitpunkt, auch für in der Maske ergänzte Events. Den tatsächlichen Speicherzeitpunkt trägt `updatedAt`. Wird später ein eigener Zeitpunkt je Baustein nötig, wird neu entschieden.
+- **Bausteine stammen nur vom geöffneten Trackable.** Weitere gewählte Trackables ergänzen nur die Zuordnung (`EventTrackable`), ohne deren Eingabefelder zu öffnen. Eingaben dürfen beim Ändern der Auswahl nicht verloren gehen.
+- **Mehrfachzuordnung in der Oberfläche:** aufklappbarer Bereich mit Chevron, alle Trackables als auswählbare Pillen. Das geöffnete Trackable ist vorausgewählt, aber abwählbar. Die Auswahl bleibt beim Zuklappen erhalten.
+- **Dokumentierte Trackable-Tage:** Ein Kalendertag mit mindestens einem bewusst einem Trackable zugeordneten Event gilt als dokumentierter Tag dieses Trackables (z. B. "Migränetag"). Pflichtangaben gibt es nicht. Ein dokumentierter Tag ist nicht dasselbe wie eine einzelne Attacke. Auswertungen betrachten zeitliche Überschneidungen. Zusammenhänge werden nie als Kausalität dargestellt.
+
+**Noch offen:** Namen und Aufbau der Vorlagen, Umgang mit `sourceQuickNoteId` in `EventDraft`, Bereitstellung der Freitext-Definition, Verhalten beim Ändern einer Definition, die in mehreren Kopien existiert, Kennzeichnung von Schmerzmedikamenten (siehe Abschnitt 8).
 
 ## 4. Zuordnung von Begriffen (QuickNote → Definition)
 
@@ -126,12 +146,13 @@ Hinweise:
 
 ## 8. Offene Punkte
 
-- Wie ein Trackable in der gezielten Erfassung seine Events anbietet: zunächst bereits benutzte Definitionen plus Katalogsuche. Eine feste Zuordnung Definition ↔ Trackable ist eine spätere Option.
+- ~~Wie ein Trackable in der gezielten Erfassung seine Events anbietet~~ → entschieden, siehe Abschnitt 3a (Bausteine über `TrackableBlock`).
+- **Schmerzmedikation:** Langfristig muss trackable-übergreifend gezählt werden, wie oft Schmerzmedikamente genommen werden (Hinweis ohne Druck, z. B. "in den letzten 20 Tagen 15 Mal", nach den dann gängigen Empfehlungen). Offen: Wie wird ein Medikamentenname als Schmerzmittel gekennzeichnet (Kennzeichen am Begriff, Kategorie)? Siehe auch Medikamenten-Einnahmetage (Vision, Abschnitt 17).
 - Verhalten beim Archivieren eines Trackables, dessen Events nur dort liegen (Vorschlag: Events bleiben abrufbar, das Trackable wird nur ausgeblendet).
 - Herkunft des deutschen Start-Sets.
 - **Sortierung der Vorschläge:** Wie werden Trefferqualität (exakt, Präfix, Wort im Text) und Nutzungshäufigkeit gewichtet? Ohne Eingabe gilt weiterhin die Häufigkeit. Noch kein Algorithmus beschlossen.
 - **Verknüpfung QuickNote ↔ ausgewählte Definitionen:** Das Modell kennt sie nicht (`QuickNote` hat nur `id`, `text`, `enteredAt`, `updatedAt`). Varianten: nur im Speicher der Oberfläche, eigene Kreuztabelle `quick_note_definitions` (Primärschlüssel verhindert Doppelte, beim Löschen der QuickNote `CASCADE`) oder JSON-Spalte. Offen ist auch, ob die Auswahl schon beim Erfassen oder erst in der Bearbeitung dauerhaft gespeichert wird. Neigung: zunächst nur im Speicher.
 - **Eine QuickNote, mehrere Events:** Wie `convertToEvent` mehrere Events aus einer QuickNote erzeugt (z. B. Liste von Paaren aus Definition und Trackables), ist offen.
-- **Folge von `Event.note`:** Bei mehreren Events aus einer QuickNote steht der vollständige Text mehrfach in der Datenbank, und die gemeinsame Herkunft ist nur indirekt über gleiche `recordedAt` erkennbar. Bewusst akzeptiert (Datenmenge gering, Originaltext soll vollständig bleiben). Eine Verknüpfung als gemeinsame Herkunft wäre später nachrüstbar.
+- **Gemeinsame Herkunft:** Events aus einem Erfassungsvorgang sind nur indirekt über gleiche `recordedAt` erkennbar. Eine Verknüpfung wäre später nachrüstbar. (Die frühere Regel, den QuickNote-Text in jedes Event zu kopieren, gilt nicht mehr, siehe Abschnitt 3a.)
 - **`EventDefinitionDao`:** braucht eine Suche nach ID und nach Name. Ob `deleteById` dort bleibt, ist offen (Leitlinie: ausblenden statt löschen).
 - **Endgültiger Anzeigename** des Rest-Trackables ("Sonstiges" ist ein Arbeitstitel). Er wird in der Datenbank gespeichert und sollte vor einer Veröffentlichung feststehen.

@@ -199,6 +199,8 @@ Das Event ist in diesem Fall bereits bei seiner Erfassung dem entsprechenden Tra
 
 Dieser Weg richtet sich an Situationen, in denen Nutzerinnen und Nutzer eine gezielte und detailliertere Dokumentation vornehmen möchten.
 
+> **Hinweis (siehe Abschnitt 17):** Die Erfassungsmaske eines Trackables besteht aus konfigurierbaren Bausteinen. Mit einem Speichern können mehrere eigenständige Events entstehen (z. B. Schmerzintensität, Medikament und Notiz). Es entsteht nur für tatsächlich ausgefüllte Bausteine ein Event. Die obige Aufzählung ist als Beispiel für mögliche Bausteine zu lesen, nicht als ein einzelnes Event mit Zusatzangaben.
+
 Beide Erfassungswege führen zur selben zentralen Ereignisdatenbasis.
 
 ## 7. Thematische Tagebücher
@@ -347,6 +349,16 @@ Die App soll sich an die verfügbaren Ressourcen der Nutzerinnen und Nutzer anpa
 
 **Die einfachste mögliche Interaktion ist nicht nur eine Komfortfunktion, sondern ein grundlegendes Produktziel.**
 
+Konkrete Regeln für die Umsetzung (Barrierefreiheit ist Produktziel, nicht Zusatz):
+
+- Jede Funktion ist auch ohne Gesten wie Ziehen oder Wischen bedienbar (z. B. Pfeil-Buttons statt Drag-and-Drop). Das hilft u. a. bei Tremor, eingeschränkter Feinmotorik und Screenreader-Nutzung.
+- Bedeutung wird nie nur über Farbe oder Symbol vermittelt, sondern auch als Text.
+- Jedes Symbol hat eine `contentDescription`. Beschriftungen für Screenreader beschreiben, was eine Aktion bewirkt ("Migräne – doppeltippen, um einen Eintrag zu erfassen"), nicht was man verlässt.
+- Auswahlelemente nennen den Zusammenhang mit ("Medikamentenwirkung: gut", nicht nur "gut").
+- Wichtige Rückmeldungen (z. B. nach dem Speichern) werden vom Screenreader automatisch angesagt (Live Region), ohne dass die Nutzerin danach suchen muss.
+- Zerstörende Aktionen (z. B. Baustein entfernen) sind erst nach bewusster Aktivierung eines Bearbeiten-Modus möglich und fragen nach.
+- Neue Oberflächen werden mit TalkBack auf einem echten Gerät getestet.
+
 ## 13. Technische Ausgangslage und Plattformstrategie
 
 Das Projekt wurde zunächst als native Android-Anwendung mit Kotlin und Jetpack Compose begonnen.
@@ -430,7 +442,7 @@ Dieser Abschnitt hält Entscheidungen fest, die nach dem ursprünglichen Vision-
 - Eine QuickNote besteht aus Text und Eingabezeitpunkt. Sie ist noch kein Event.
 - Eine QuickNote ist eine schnelle, uneingeschränkte Freitexteingabe ohne Pflichtauswahl. Sie darf auch mehrere Beschwerden oder Beobachtungen enthalten (z. B. „Komischer Schwindel, Ausschlag und Herzrasen“). Gespeichert wird der Text nur mit `trim()`, Schreibweise und Formulierung bleiben erhalten. Leere Eingaben werden nicht gespeichert.
 - Bei der Zuordnung wird daraus ein Event. Bekannte, eindeutige Begriffe liefern automatisch Eventtyp und Felder. Mehrdeutige oder unbekannte Begriffe werden nicht erzwungen klassifiziert (dann Typ „Allgemein“). Persönliche Zuordnungen werden gelernt und sind änderbar. Die QuickNote bleibt so lange erhalten, bis die Nutzerin die Zuordnung ausdrücklich abschließt. Sie wird erst nach erfolgreich abgeschlossener Umwandlung gelöscht, bei Fehler oder Abbruch bleibt sie erhalten. Aus einer QuickNote können mehrere Events entstehen. Details: `docs/DATA_MODEL.md`.
-- Der vollständige Originaltext der QuickNote geht nie verloren: Er wird als `note` in jedes daraus entstehende Event übernommen (Datenmodell: eine Spalte, später frei bearbeitbar als Gedächtnisstütze und für ausführlichere Notizen). Der Text wird nicht auf den „Rest“ gekürzt, weil die Bedeutung oft in der Kombination der Wörter liegt.
+- Der Originaltext der QuickNote bleibt bei der Bearbeitung erhalten, bis die Nutzerin ihn aktiv ändert oder löscht (Stand 27.11.2026, ersetzt die frühere Regel „geht nie verloren, wird in jedes Event kopiert“): Er ist im Freitextfeld der Erfassungsmaske vorbelegt und wird nicht ungefragt gekürzt oder in andere Events kopiert. Der endgültige Text der Nutzerin ist maßgeblich. Die QuickNote gilt auch als verarbeitet, wenn der Text entfernt und stattdessen anderes dokumentiert wurde.
 - Jede QuickNote kann einem Trackable zugeordnet werden. Wer sie bewusst keiner Krankheit oder keinem Thema zuordnen will, ordnet sie dem Rest-Trackable zu.
 - Das Rest-Trackable heißt „Sonstiges“. Es ist ein Systemeintrag: immer vorhanden, nicht löschbar, neutral benannt (kein Bezug zu Krankheit). Dort landen z. B. Schmerzmittel bei Rückenschmerz nach dem Verheben. „Sonstiges“ kann auch zusammen mit anderen Trackables gewählt werden (z. B. „Migräne“ und „Sonstiges“). Der Eintrag wird erst bei Bedarf angelegt, seine ID ist fest. Der Anzeigename „Sonstiges“ ist ein Arbeitstitel und noch nicht endgültig.
 - Ein Event gehört immer zu mindestens einem Trackable. Nur die QuickNote ist der Zustand „noch nicht eingeordnet“.
@@ -442,7 +454,7 @@ Dieser Abschnitt hält Entscheidungen fest, die nach dem ursprünglichen Vision-
 - Beeinträchtigung, Intensität usw. gehören zum Event, nicht zum Tag. Jede Erkrankung muss einzeln vorgelegt werden können.
 - Der Tag ist eine berechnete Zusammenfassung für den Kalender, ohne eigene Datenbanktabelle: offene QuickNotes, Events vorhanden, Medikamente genommen. Dargestellt als kleine, eindeutige Symbole.
 - Eine Medikamenteneinnahme ist ein eigenes Event mit eigenem Zeitpunkt und eigener Wirkungsangabe. Sie zählt immer in die Medikamenten-Einnahmetage, auch im Trackable „Sonstiges“.
-- Weitere Angaben, die in kein Feld passen, kommen in die Notiz des Events (`note`). Ein Trackable hat keine Felder.
+- Weitere Angaben, die in kein Feld passen, kommen in ein eigenes Freitext-Event (Typ „Allgemein“, Text in `note`). Ein Trackable hat keine Felder, aber eine konfigurierbare Erfassungsmaske (siehe unten).
 
 ### Vorschlagskatalog
 
@@ -461,6 +473,12 @@ Dieser Abschnitt hält Entscheidungen fest, die nach dem ursprünglichen Vision-
 ### Trackables
 
 - Ein Trackable gruppiert Events (Tagebuch). Es besitzt keine eigenen Felder.
+- Ein Trackable ist zugleich eine individuell konfigurierbare Erfassungsmaske aus Bausteinen (Baustein = Eventdefinition). Vorlagen (z. B. Migräne, Menstruation, Allergien, Schlaf) bringen sinnvolle Bausteine mit und sind sofort nutzbar. Bausteine lassen sich hinzufügen, entfernen und verschieben. Das ändert gespeicherte Events nie.
+- Die Konfiguration bestimmt, was dokumentiert werden kann, nicht was dokumentiert werden muss. Nicht ausgefüllte Bausteine erzeugen keine Events. Ein Speichern kann mehrere Events erzeugen (eine Transaktion).
+- Das allgemeine Notizfeld ist in jeder Maske vorhanden. Bei vorhandenem Text entsteht ein eigenes Freitext-Event.
+- Beim Bearbeiten einer QuickNote wählt die Nutzerin ein Trackable. Dessen Maske öffnet sich mit vorbelegtem Text. Die angezeigten Bausteine stammen immer vom geöffneten Trackable. Zusätzliche Zuordnungen zu weiteren Trackables (aufklappbare Pillen) ändern nur die Zuordnung.
+- Ein Kalendertag mit mindestens einem bewusst einem Trackable zugeordneten Event gilt als dokumentierter Tag dieses Trackables (z. B. Migränetag). Pflichtangaben gibt es nicht. Ausgewertet werden zeitliche Überschneidungen zwischen Trackables, nie Kausalität.
+- Technische Umsetzung der Konfiguration: `docs/DATA_MODEL.md`, Abschnitt 3a.
 - Die Felder gehören zur *Eventdefinition* (z. B. „Blutdruck“ → systolisch, diastolisch). Jede Person kann eigene Eventdefinitionen mit eigenen Feldern anlegen und so die App an die eigene Gesundheitssituation anpassen.
 - Vorgegebene Definitionen und Vorlagen sind erlaubt, aber immer anpassbar.
 - Es gibt neun Eventtypen (Beschwerde, Medikament, Beobachtung, Exposition, Messwert, Körperlicher Vorgang, Aktivität, Schlaf/Erholung, Allgemein). Jede Definition hat genau einen Typ.
@@ -485,6 +503,7 @@ Dieser Abschnitt hält Entscheidungen fest, die nach dem ursprünglichen Vision-
 ### Vorgemerkt für später
 
 - Statistik der Medikamenten-Einnahmetage pro Trackable (z. B. Medikament darf nur an x von 30 Tagen genommen werden).
+- Trackable-übergreifende Zählung von Schmerzmedikamenten mit zurückhaltendem Hinweis (z. B. „in den letzten 20 Tagen 15 Mal“, nach den dann gängigen Empfehlungen). Kennzeichnung von Schmerzmitteln noch offen (`docs/DATA_MODEL.md`, Abschnitt 8).
 - Auswertung der Wirkung pro Medikament.
 - Einstellungen zur Pflege des Vorschlagskatalogs.
 - Erinnerungen, Export, Musteranalyse.
