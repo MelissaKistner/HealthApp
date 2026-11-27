@@ -1,13 +1,9 @@
 package com.example.healthapp.ui
 
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -18,8 +14,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -30,6 +24,7 @@ import com.example.healthapp.ui.trackables.TrackableListScreen
 import com.example.healthapp.ui.calendar.CalendarGrid
 import com.example.healthapp.ui.evaluation.EvaluationScreen
 import com.example.healthapp.ui.trackables.TrackableScreen
+import com.example.healthapp.ui.trackables.prototype.MigraineCapturePrototypeScreen
 import kotlinx.serialization.Serializable
 
 /**
@@ -76,23 +71,6 @@ fun AppStart() {
     var selectedTab by rememberSaveable { mutableStateOf(TabBarItem.CALENDER) }
     val items = TabBarItem.entries
     Scaffold(
-        floatingActionButton = {
-            FloatingActionButton(
-                modifier = Modifier
-                    .graphicsLayer {
-                        shadowElevation = 6.dp.toPx()
-                        shape = RoundedCornerShape(14.dp)
-                        clip = false
-                        ambientShadowColor = Color.White.copy(alpha = 0.90f)
-                        spotShadowColor = Color.White.copy(alpha = 0.40f)
-                    },
-                containerColor = MaterialTheme.colorScheme.tertiary,
-                contentColor = MaterialTheme.colorScheme.onTertiary,
-                onClick = { navController.navigate(Route.Calendar) }
-            ) {
-                Icon(Icons.Default.Home, contentDescription = "Home Icon")
-            }
-        },
         bottomBar = {
 
                 NavigationBar {
@@ -158,8 +136,11 @@ fun AppStart() {
                 })
             }
             composable<Route.TrackableDetails> {
-                TrackableScreen(onNavigateBack = { navController.popBackStack() },
-                    onSave = { navController.navigate(Route.Calendar)}, trackableName = "Migräne")
+                // PROTOTYP: zeigt für jedes Trackable die Beispiel-Maske "Migräne" (speichert nichts).
+                // Der bisherige Aufruf war:
+                // TrackableScreen(onNavigateBack = { navController.popBackStack() },
+                //     onSave = { navController.navigate(Route.Calendar)}, trackableName = "Migräne")
+                MigraineCapturePrototypeScreen()
             } //erst wenn trackable ausgelagert in VM
 //            composable<Route.DayDetails> {
 //                DayCardDetails( //noch zu einem Screen ändern

@@ -29,7 +29,11 @@ fun TrackableListScreen(
 ) {
     Column(modifier.fillMaxSize().wrapContentSize()) {
         trackables.forEach { trackable ->
-            Card(modifier.fillMaxWidth().padding(16.dp).clickable(onClick = {onNavigateToTrackableScreen(trackable.name)})) {
+            Card(modifier.fillMaxWidth().padding(16.dp).clickable(
+                // Beschreibt, was der Klick bewirkt. TalkBack liest: "<Name>, doppeltippen, um ..."
+                onClickLabel = "einen Eintrag zu erfassen",
+                onClick = { onNavigateToTrackableScreen(trackable.name) }
+            )) {
                 Text(trackable.name, modifier.fillMaxWidth().padding(16.dp).wrapContentSize())
             }
         }
