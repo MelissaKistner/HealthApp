@@ -17,12 +17,14 @@ import com.example.healthapp.shared.data.quicknote.QuickNoteDao
 import com.example.healthapp.shared.data.quicknote.QuickNoteEntity
 import com.example.healthapp.shared.data.termassignment.TermAssignmentDao
 import com.example.healthapp.shared.data.termassignment.TermAssignmentEntity
+import com.example.healthapp.shared.data.trackable.TrackableBlockDao
+import com.example.healthapp.shared.data.trackable.TrackableBlockEntity
 import com.example.healthapp.shared.data.trackable.TrackableDao
 import com.example.healthapp.shared.data.trackable.TrackableEntity
 
 @Database(
-    entities = [QuickNoteEntity::class, EventDefinitionEntity::class, TrackableEntity::class, EventEntity::class, EventTrackableEntity::class, TermAssignmentEntity::class],
-    version = 6
+    entities = [QuickNoteEntity::class, EventDefinitionEntity::class, TrackableEntity::class, EventEntity::class, EventTrackableEntity::class, TermAssignmentEntity::class, TrackableBlockEntity::class],
+    version = 7
 )
 @TypeConverters(DateTimeConverters::class, EventTypeConverters::class)
 @ConstructedBy(HealthDatabaseConstructor::class)
@@ -33,6 +35,7 @@ abstract class HealthDatabase : RoomDatabase() {
     abstract fun eventDao(): EventDao
     abstract fun eventTrackableDao(): EventTrackableDao
     abstract fun termAssignmentDao(): TermAssignmentDao
+    abstract fun trackableBlockDao(): TrackableBlockDao
 }
 
 // Auf jeder Plattform kann man die Datenbank nicht direkt erzeugen, daher gibt es

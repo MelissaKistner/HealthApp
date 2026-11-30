@@ -52,6 +52,8 @@ Produktvision und Entscheidungen: `docs/PROJECT_VISION.md` (maßgeblich bei Konf
   (kein `java.time`, keine Android-Klassen im Datenmodell).
 - Keine Lambdas oder UI-Typen in serialisierbaren Modellen.
 - Stabile IDs (UUID) und Änderungszeitstempel für späteren Sync.
+- Datenbank-Migrationen: Bis zur ersten Veröffentlichung bzw. zum ersten echten Datenbestand gibt es keine
+  (bei Schemaänderung App auf dem Testgerät neu installieren). Ab dann braucht jede Schemaänderung eine Migration mit Test.
 - Texte nicht fest im Code, sondern vorbereitet für Mehrsprachigkeit.
 
 ## Arbeitsweise
