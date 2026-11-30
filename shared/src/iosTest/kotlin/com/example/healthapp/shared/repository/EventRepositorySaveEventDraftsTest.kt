@@ -5,6 +5,7 @@ import com.example.healthapp.shared.data.HealthDatabase
 import com.example.healthapp.shared.data.createHealthDatabase
 import com.example.healthapp.shared.data.event.EventDefinitionEntity
 import com.example.healthapp.shared.data.event.EventType
+import com.example.healthapp.shared.data.event.SystemEventDefinitionIds.FREE_TEXT
 import com.example.healthapp.shared.data.quicknote.QuickNoteEntity
 import com.example.healthapp.shared.data.trackable.SystemTrackableIds.OTHER
 import com.example.healthapp.shared.data.trackable.TrackableEntity
@@ -172,5 +173,39 @@ class EventRepositorySaveEventDraftsTest {
 
         assertEquals(0, countEvents())
         assertTrue(quickNoteStillExists())
+    }
+
+    // Test 7: Freitext-Definition wird beim ersten Freitext-Event angelegt, Event verweist darauf
+    @Test
+    fun saveEventDrafts_freeTextDraft_createsFreeTextDefinitionOnDemand() = runBlocking {
+        assertNull(database.eventDefinitionDao().getById(FREE_TEXT), "Vorher gibt es die Definition nicht.")
+
+        repository.saveEventDrafts(
+            listOf(draft(note = "Heute war ein schwerer Tag").copy(definitionId = FREE_TEXT)),
+            sourceQuickNoteId = null
+        )
+
+        val definition = assertNotNull(database.eventDefinitionDao().getById(FREE_TEXT))
+        assertEquals("Notiz", definition.name)
+        assertEquals(EventType.GENERAL, definition.eventType)
+        assertEquals("[]", definition.fieldsJson)
+        assertTrue(definition.isPredefined)
+        val event = database.eventDao().observeAll().first().single()
+        assertEquals(FREE_TEXT, event.definitionId)
+        assertEquals("Heute war ein schwerer Tag", event.note)
+    }
+
+    // Test 8: Mehrfaches Speichern legt die Freitext-Definition nur einmal an
+    @Test
+    fun saveEventDrafts_freeTextTwice_keepsSingleDefinition() = runBlocking {
+        val freeTextDraft = draft(note = "Notiz").copy(definitionId = FREE_TEXT)
+
+        repository.saveEventDrafts(listOf(freeTextDraft), sourceQuickNoteId = null)
+        repository.saveEventDrafts(listOf(freeTextDraft), sourceQuickNoteId = null)
+
+        assertEquals(2, countEvents())
+        val freeTextDefinitions = database.eventDefinitionDao().observeAll().first()
+            .filter { it.id == FREE_TEXT }
+        assertEquals(1, freeTextDefinitions.size)
     }
 }

@@ -3,10 +3,13 @@ package com.example.healthapp.shared.repository
 import androidx.room.immediateTransaction
 import androidx.room.useWriterConnection
 import com.example.healthapp.shared.data.HealthDatabase
+import com.example.healthapp.shared.data.event.EventDefinitionEntity
 import com.example.healthapp.shared.data.event.EventEntity
 import com.example.healthapp.shared.data.event.EventTrackableEntity
+import com.example.healthapp.shared.data.event.EventType
 import com.example.healthapp.shared.data.trackable.SystemTrackableIds.OTHER
 import com.example.healthapp.shared.data.trackable.TrackableEntity
+import com.example.healthapp.shared.data.event.SystemEventDefinitionIds.FREE_TEXT
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlin.uuid.ExperimentalUuidApi
@@ -26,6 +29,25 @@ class EventRepository(private val database: HealthDatabase, private val clock: C
         val otherId = OTHER
         if (trackableDao.getById(otherId) == null) {
             trackableDao.insert(TrackableEntity(otherId, "Sonstiges", true, null, clock.now()))
+        }
+
+    }
+    /*
+    Der Name "Notiz" wird in der Datenbank gespeichert und ist der Anzeigename (Beschluss 30.11.2026).
+    Für Mehrsprachigkeit später aus String-Ressourcen anhand der festen System-ID ersetzen,
+    siehe docs/DATA_MODEL.md, Abschnitt 8.
+     */
+    private suspend fun ensureFreeTextDefinition() {
+        if (eventDefinitionDao.getById(FREE_TEXT) == null) {
+            eventDefinitionDao.insert(
+                EventDefinitionEntity(
+                    id = FREE_TEXT,
+                    name = "Notiz",
+                    eventType = EventType.GENERAL,
+                    fieldsJson = "[]",
+                    isPredefined = true,
+                    updatedAt = clock.now()
+                ))
         }
 
     }
@@ -52,6 +74,9 @@ class EventRepository(private val database: HealthDatabase, private val clock: C
     ) {
         val definitionId = requireNotNull(draft.definitionId) {
             "Keine Eventdefinition ausgewählt."
+        }
+        if (definitionId == FREE_TEXT) {
+            ensureFreeTextDefinition()
         }
         val definition = requireNotNull(eventDefinitionDao.getById(definitionId)) {
             "Die ausgewählte Eventdefinition existiert nicht."
