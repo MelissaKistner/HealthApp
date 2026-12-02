@@ -193,52 +193,27 @@ Bewusst nicht gebaut: `Group` (flache Felder in einer Definition reichen, z. B. 
 | Beweglichkeit | `mobility` | `OBSERVATION` |
 | Schwellung | `swelling` | `SYMPTOM` |
 
-## Dauerfelder: Vorschlag zur Reduzierung
+## Dauerfelder (Beschluss 02.12.2026)
 
-Heute haben **35 von 88 Vorlagen** ein Dauerfeld. Das ist mehr als nötig. Die meisten Events brauchen keine Dauer, und
-Begleiterscheinungen können die Anmerkung nutzen. **Nichts wurde geändert**, dies ist ein Vorschlag zur Entscheidung.
+Dauerfelder werden sparsam eingesetzt: nur dort, wo die Dauer für den Dokumentationszweck sinnvoll ist. Eine Dauer in Minuten passt
+zu einer **Episode** mit erkennbarem Beginn und Ende, nicht zu Zuständen über Stunden oder Tage, zu Verläufen oder zu
+Begleiterscheinungen. Sie ist immer optional und braucht keine genauen Start- und Enduhrzeiten ("Drehschwindel, ungefähr eine Stunde").
+Zusätzliche Angaben gehören in die Anmerkung. Ein Test (`durationFields_existOnlyInIntendedTemplates`) hält die Liste fest.
 
-Maßstab: Eine Dauer in Minuten passt zu einer **Episode** mit erkennbarem Beginn und Ende (Minuten bis Stunden), und dann,
-wenn sie für den Zweck des Bausteins selbst wichtig ist. Sie passt nicht zu **Zuständen**, die über Stunden oder Tage
-bestehen, zu **Verläufen** oder zu **Begleiterscheinungen** eines anderen Geschehens.
+**Mit Dauerfeld (16):** Schwindel, Schmerz, Sehstörung, Sensibilitätsstörung, Bauchschmerzen/Krämpfe, Atemnot, Asthmasymptome,
+Angstgefühl, Behandlung/Therapie, Hilfsmittel/Anwendung, Aktivität/Bewegung, Ruhe-/Erholungsphase (Pflichtfeld),
+Einschlafprobleme ("Dauer bis zum Einschlafen"), Nächtliches Erwachen ("Gesamtdauer"), Erholung nach Belastung,
+Schlaf (Wachphasen, für die Schlafdauer-Berechnung).
 
-**A. Behalten (16): Die Dauer ist Teil des Dokumentationszwecks.**
+**Zurückgestellt (1):** Zwischenblutung, entschieden zusammen mit der Zeitraumlogik der Menstruation. Bis dahin bleibt das Feld.
 
-| Vorlage | Begründung |
-|---|---|
-| Schwindel, Schmerz, Sehstörung, Sensibilitätsstörung | Episoden mit Beginn und Ende (Schwindel und Schmerz fachlich vorgegeben) |
-| Bauchschmerzen/Krämpfe, Atemnot, Asthmasymptome | Anfallsartige Episoden |
-| Angstgefühl | Episode, die Dauer ist für die Einordnung der Episode wichtig |
-| Behandlung/Therapie, Hilfsmittel/Anwendung | Dauer der Anwendung ist der Inhalt |
-| Aktivität/Bewegung | Dauer der Belastung ist der Inhalt |
-| Ruhe-/Erholungsphase | Die Dauer ist der Zweck (Pflichtfeld) |
-| Einschlafprobleme | "Dauer bis zum Einschlafen" ist der Zweck |
-| Nächtliches Erwachen | Gesamtdauer ist der Zweck |
-| Erholung nach Belastung | Dauer der Erholung ist der Zweck |
-| Schlaf (Wachphasen) | Wird für die Schlafdauer-Berechnung gebraucht |
+**Entfernt (18):** Allgemeine Beschwerde, Körperliche Einschränkung, Erschöpfung/Fatigue, Konzentrationsprobleme,
+Gleichgewichtsprobleme, Hitzewallung, Atemwegsbeschwerden, Allergische Beschwerden, Hautreaktion, Juckreiz,
+Fiebergefühl/Schüttelfrost, Schwellung, Blasenbeschwerden, Blähungen/Völlegefühl, Sodbrennen/Reflux, Übelkeit, Husten,
+Unterleibskrämpfe.
 
-**B. Entfernen vorgeschlagen (15): Zustand, Verlauf oder Begleiterscheinung, die Anmerkung genügt.**
-
-| Vorlage | Begründung |
-|---|---|
-| Allgemeine Beschwerde | Zu unbestimmt, ob Episode oder Zustand. Anmerkung genügt |
-| Körperliche Einschränkung, Erschöpfung/Fatigue, Konzentrationsprobleme | Zustände über Stunden bis Tage |
-| Gleichgewichtsprobleme | Begleiterscheinung (z. B. von Schwindel), dort ist die Dauer bereits möglich |
-| Hitzewallung | Kurzes Einzelereignis, Dauer in Minuten bringt keinen Nutzen |
-| Atemwegsbeschwerden, Allergische Beschwerden, Hautreaktion, Juckreiz, Fiebergefühl/Schüttelfrost, Schwellung | Zustände oder Verläufe über Stunden und Tage |
-| Blasenbeschwerden, Blähungen/Völlegefühl, Sodbrennen/Reflux | Begleiterscheinungen, die oft nur grob zu datieren sind |
-
-**C. Prüfen (4): Hängt davon ab, ob die Nutzerin es als Episode oder als Begleitung erlebt.**
-
-| Vorlage | Frage |
-|---|---|
-| Übelkeit | Eigene Episode oder Begleiterscheinung z. B. einer Migräne (dann Anmerkung)? |
-| Husten | Hustenanfall oder anhaltender Zustand? |
-| Unterleibskrämpfe | Episode oder Zyklusbegleitung über Tage? |
-| Zwischenblutung | Verläuft über Tage. Passt eher zu Tages-Events als zu Minuten |
-
-Folge bei Umsetzung: Die 15 Vorlagen aus B verlieren das Feld, bei C entscheidest du einzeln. Das ist eine reine Änderung am
-Katalog im Code, es gibt keine Daten und keine Migration. Tests prüfen die Liste der Vorlagen mit Dauerfeld, damit sie bewusst bleibt.
+Blutdruck, alle Messwerte, Medikamenteneinnahme und alle übrigen Bausteine haben keine Dauer. Es gibt keinen Mechanismus, der aus
+der Dauer eines Events die Dauer eines Trackables ableitet.
 
 ## Einheitenpräferenzen (Vorschlag, nicht umgesetzt)
 
@@ -303,7 +278,7 @@ Unabhängig davon in der Schicht davor:
   - Eine Korrektur des Zeitraums löscht nie andere, manuell erfasste Events.
   - Ein Blutungszeitraum umfasst mehrere Kalendertage und ist **keine** Eventdauer in Minuten.
   - Vorbereitet sind nur die Bausteine `menstrual_bleeding` (Beginn/Ende) und `bleeding_intensity`, beide vorläufig.
-- **Dauerfelder:** Vorschlag zur Reduzierung siehe oben. Zwischenstand 02.12.2026: Übelkeit, Husten und Unterleibskrämpfe tendieren zur Entfernung, Zwischenblutung wird zusammen mit der Zeitraumlogik entschieden, das Dauerfeld bei Schwindel bleibt ausdrücklich erhalten. Die konkrete Liste wartet auf Freigabe, im Katalog ist noch nichts geändert.
+- **Dauerfelder:** Reduzierung umgesetzt (siehe oben). Offen ist nur die Zwischenblutung, entschieden zusammen mit der Zeitraumlogik.
 - **Einheitenpräferenzen:** DataStore Preferences ist laut Dokumentation nutzbar (stabil 1.3.0, iOS-Beispiel vorhanden). Offen: Entscheidung für die neue Abhängigkeit, ein Probe-Build für iOS (Okio) und die geprüfte Regions-Funktion je Plattform.
 - **Regionale Voreinstellungen** (`RegionalUnitDefaults`): Maßgeblich ist die **Geräteregion**. Die Zuordnung Region zu Einheit ist ein Vorschlag zur Prüfung.
 - **Einheiten im Auswertungsteil:** Werte in verschiedenen Einheiten werden nicht umgerechnet. Falls Auswertungen sie vergleichen sollen, braucht es dafür eine eigene, ausdrücklich beschlossene Umrechnung.

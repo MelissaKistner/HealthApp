@@ -12,8 +12,7 @@ internal object ComplaintTemplates {
             id = "general_complaint", name = "Allgemeine Beschwerde", eventType = SYMPTOM, group = group,
             fields = listOf(
                 termsField("term", "Begriff", required = true, maxTerms = 1),
-                scale0to10(),
-                durationField()
+                scale0to10()
             )
         ),
         // Bewusst getrennt von "Schmerz": nur die Stärke, für die schnelle Erfassung.
@@ -50,14 +49,13 @@ internal object ComplaintTemplates {
                     ),
                     multiple = true, allowOther = true
                 ),
-                scale0to10(),
-                durationField()
+                scale0to10()
             )
         ),
         // Erschöpfung/Fatigue kommt auch in Gruppe E vor. Es gibt nur diese eine Vorlage.
         template(
             id = "fatigue", name = "Erschöpfung/Fatigue", eventType = SYMPTOM, group = group,
-            fields = listOf(scale0to10(), durationField())
+            fields = listOf(scale0to10())
         ),
         template(
             id = "dizziness", name = "Schwindel", eventType = SYMPTOM, group = group,
@@ -130,16 +128,16 @@ internal object ComplaintTemplates {
         ),
         template(
             id = "nausea", name = "Übelkeit", eventType = SYMPTOM, group = group,
-            fields = listOf(scale0to10(), durationField())
+            fields = listOf(scale0to10())
         ),
         template(
             id = "balance_problems", name = "Gleichgewichtsprobleme", eventType = SYMPTOM, group = group,
-            fields = listOf(scale0to10(), durationField())
+            fields = listOf(scale0to10())
         ),
         // Deckt auch "Konzentrationsfähigkeit" aus Gruppe E ab (sachlich dieselbe Beobachtung).
         template(
             id = "concentration_problems", name = "Konzentrationsprobleme", eventType = SYMPTOM, group = group,
-            fields = listOf(scale0to10(), durationField())
+            fields = listOf(scale0to10())
         )
     )
 }

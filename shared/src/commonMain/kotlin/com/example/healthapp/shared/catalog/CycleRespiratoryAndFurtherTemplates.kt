@@ -58,7 +58,7 @@ internal object CycleTemplates {
         ),
         template(
             id = "pelvic_cramps", name = "Unterleibskrämpfe", eventType = SYMPTOM, group = group,
-            fields = listOf(scale0to10(label = "Intensität"), durationField())
+            fields = listOf(scale0to10(label = "Intensität"))
         ),
         template(
             id = "cervical_mucus", name = "Zervixschleim", eventType = BODILY_PROCESS, group = group,
@@ -90,8 +90,7 @@ internal object CycleTemplates {
             id = "hot_flash", name = "Hitzewallung", eventType = SYMPTOM, group = group,
             fields = listOf(
                 confirmationField("occurred", "Hitzewallung hat stattgefunden"),
-                scale0to10(),
-                durationField()
+                scale0to10()
             ),
             repeatable = true
         ),
@@ -138,8 +137,7 @@ internal object RespiratoryAllergySkinTemplates {
                     listOf("dry" to "Trocken", "productive" to "Mit Auswurf", "fits" to "Anfallsartig"),
                     allowOther = true
                 ),
-                scale0to10(),
-                durationField()
+                scale0to10()
             )
         ),
         template(
@@ -166,8 +164,7 @@ internal object RespiratoryAllergySkinTemplates {
                     ),
                     multiple = true, allowOther = true
                 ),
-                scale0to10(),
-                durationField()
+                scale0to10()
             )
         ),
         template(
@@ -196,8 +193,7 @@ internal object RespiratoryAllergySkinTemplates {
                     ),
                     multiple = true, allowOther = true
                 ),
-                scale0to10(),
-                durationField()
+                scale0to10()
             )
         ),
         template(
@@ -212,13 +208,12 @@ internal object RespiratoryAllergySkinTemplates {
                     multiple = true, allowOther = true
                 ),
                 bodyRegionField(multiple = true),
-                scale0to10(),
-                durationField()
+                scale0to10()
             )
         ),
         template(
             id = "itch", name = "Juckreiz", eventType = SYMPTOM, group = group,
-            fields = listOf(scale0to10(), bodyRegionField(multiple = true), durationField())
+            fields = listOf(scale0to10(), bodyRegionField(multiple = true))
         ),
         template(
             id = "skin_condition", name = "Hautzustand", eventType = OBSERVATION, group = group,
@@ -253,8 +248,7 @@ internal object RespiratoryAllergySkinTemplates {
                     listOf("feverish" to "Fiebergefühl", "chills" to "Schüttelfrost", "sweating" to "Schwitzen"),
                     multiple = true
                 ),
-                scale0to10(),
-                durationField()
+                scale0to10()
             )
         ),
         template(
@@ -320,8 +314,7 @@ internal object FurtherTemplates {
                 choiceField(
                     "swelling_level", "Ausmaß",
                     listOf("slight" to "Leicht", "moderate" to "Mäßig", "strong" to "Stark")
-                ),
-                durationField()
+                )
             )
         )
     )

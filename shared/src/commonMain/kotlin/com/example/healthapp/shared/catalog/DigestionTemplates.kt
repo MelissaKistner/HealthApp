@@ -87,8 +87,7 @@ internal object DigestionTemplates {
                     listOf("gas" to "Blähungen", "fullness" to "Völlegefühl", "pressure" to "Druckgefühl"),
                     multiple = true
                 ),
-                scale0to10(),
-                durationField()
+                scale0to10()
             )
         ),
         template(
@@ -99,8 +98,7 @@ internal object DigestionTemplates {
                     listOf("heartburn" to "Sodbrennen", "regurgitation" to "Aufstoßen", "reflux" to "Rückfluss"),
                     multiple = true
                 ),
-                scale0to10(),
-                durationField()
+                scale0to10()
             )
         ),
         // Eine ganze Mahlzeit ohne Einzelauflistung. Keine Kalorien oder Nährwerte.
@@ -205,8 +203,7 @@ internal object DigestionTemplates {
                     ),
                     multiple = true, allowOther = true
                 ),
-                scale0to10(label = "Intensität"),
-                durationField()
+                scale0to10(label = "Intensität")
             )
         ),
         template(

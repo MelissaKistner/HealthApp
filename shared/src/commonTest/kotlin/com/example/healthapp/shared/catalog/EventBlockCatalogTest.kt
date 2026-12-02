@@ -4,6 +4,7 @@ import com.example.healthapp.shared.data.event.EventType
 import com.example.healthapp.shared.data.event.field.ChoiceFieldDefinition
 import com.example.healthapp.shared.data.event.field.ConfirmationFieldDefinition
 import com.example.healthapp.shared.data.event.field.DateTimeValue
+import com.example.healthapp.shared.data.event.field.DurationFieldDefinition
 import com.example.healthapp.shared.data.event.field.DurationValue
 import com.example.healthapp.shared.data.event.field.FieldJson
 import com.example.healthapp.shared.data.event.field.NumberFieldDefinition
@@ -175,7 +176,47 @@ class EventBlockCatalogTest {
         assertEquals(first.fieldsJson, second.fieldsJson)
     }
 
-    // Test 14: Schlafdauer = Gesamtzeit minus Wachphasen
+    // Test 14: Dauerfelder gibt es nur in diesen Vorlagen (Beschluss 02.12.2026). Die Liste ist bewusst fest:
+    // Wer ein Dauerfeld ergänzt oder entfernt, muss diesen Test und die Doku ändern.
+    @Test
+    fun durationFields_existOnlyInIntendedTemplates() {
+        val expected = setOf(
+            "dizziness", "pain", "visual_disturbance", "sensory_disturbance", "abdominal_pain",
+            "shortness_of_breath", "asthma_symptoms", "anxiety", "treatment", "aid_application",
+            "physical_activity", "rest_phase", "falling_asleep_problems", "night_waking",
+            "recovery_after_exertion", "sleep",
+            // Zurückgestellt: wird zusammen mit der Zeitraumlogik der Menstruation entschieden
+            "intermenstrual_bleeding"
+        )
+
+        val actual = templates
+            .filter { template -> template.fields.any { it is DurationFieldDefinition } }
+            .map { it.id }
+            .toSet()
+
+        assertEquals(expected, actual)
+    }
+
+    // Test 15: Schwindel behält sein optionales Dauerfeld, Blutdruck, Medikament und Notiz-Bausteine haben keines
+    @Test
+    fun dizzinessKeepsOptionalDuration_measurementsAndMedicationHaveNone() {
+        val dizzinessDuration = checkNotNull(EventBlockCatalog.findById("dizziness")).fields
+            .filterIsInstance<DurationFieldDefinition>().single()
+        assertEquals(false, dizzinessDuration.required)
+
+        for (id in listOf("blood_pressure", "medication_intake")) {
+            val hasDuration = checkNotNull(EventBlockCatalog.findById(id)).fields.any { it is DurationFieldDefinition }
+            assertEquals(false, hasDuration, "$id darf kein Dauerfeld haben")
+        }
+        assertEquals(
+            emptyList(),
+            templates.filter { it.eventType == EventType.MEASUREMENT }
+                .filter { template -> template.fields.any { it is DurationFieldDefinition } }
+                .map { it.id }
+        )
+    }
+
+    // Test 16: Schlafdauer = Gesamtzeit minus Wachphasen
     @Test
     fun sleepDuration_isTotalTimeMinusAwakePhases() {
         val bedtime = DateTimeValue(0)
@@ -190,7 +231,7 @@ class EventBlockCatalogTest {
         assertEquals(450L, withAwake)
     }
 
-    // Test 15: Schlafdauer: fehlende oder unsinnige Angaben ergeben keinen Wert
+    // Test 17: Schlafdauer: fehlende oder unsinnige Angaben ergeben keinen Wert
     @Test
     fun sleepDuration_missingOrInvalidInput_returnsNull() {
         val bedtime = DateTimeValue(8 * 60 * 60 * 1000L)
