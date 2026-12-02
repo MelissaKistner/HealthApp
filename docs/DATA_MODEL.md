@@ -36,7 +36,7 @@ Die Namen werden in der Datenbank als Text gespeichert und dürfen später nicht
 | `QuickNote` (vorhanden) | `id`, `text`, `enteredAt`, `updatedAt` | Freie, schnelle Texteingabe, auch mit mehreren Beschwerden. Der Text wird nur mit `trim()` gekürzt. Wird erst nach bestätigter, erfolgreicher Umwandlung gelöscht. |
 | `EventDefinition` | `id`, `name`, `eventType`, `fieldsJson`, `isPredefined`, `archivedAt?`, `updatedAt` | Der Katalog. Liefert Typ und Felder. |
 | `TermAssignment` | `term` (normalisiert), `definitionId`, `useCount`, `lastUsedAt` | Primärschlüssel (`term`, `definitionId`). Lernt "Text → Definition". |
-| `Event` | `id`, `definitionId`, `occurredAt`, `recordedAt`, `durationMinutes?`, `note?`, `valuesJson`, `updatedAt` | Ein erfasstes Ereignis. Dauer gilt für alle Typen. `note` ist ein freier Text. Beim Freitext-Event (Typ `GENERAL`) enthält es den Text der Nutzerin, bei einer QuickNote zunächst deren Originaltext, danach frei änderbar. Strukturierte Events (Schmerz, Medikament) lassen `note` normalerweise leer. |
+| `Event` | `id`, `definitionId`, `occurredAt`, `recordedAt`, `note?`, `valuesJson`, `updatedAt` | Ein erfasstes Ereignis. Eine Dauer gibt es nur als `Duration`-Feld im `valuesJson`, wo ein Baustein sie braucht. `note` ist ein freier Text. Beim Freitext-Event (Typ `GENERAL`) enthält es den Text der Nutzerin, bei einer QuickNote zunächst deren Originaltext, danach frei änderbar. Strukturierte Events (Schmerz, Medikament) lassen `note` normalerweise leer. |
 | `Trackable` | `id`, `name`, `isSystem`, `archivedAt?`, `updatedAt` | "Sonstiges" hat `isSystem = true`, ist nicht archivierbar und nicht löschbar. |
 | `EventTrackable` | `eventId`, `trackableId` | Verknüpfung (n:m). Primärschlüssel (`eventId`, `trackableId`). |
 
@@ -98,31 +98,33 @@ Eine QuickNote darf mehrere Beschwerden oder Beobachtungen enthalten. Bekannte B
 
 Felddefinitionen stehen als JSON in `EventDefinition.fieldsJson` (geordnete Liste). Werte stehen in `Event.valuesJson` als Zuordnung von **Feld-ID** zu Wert. Jedes Feld hat eine stabile ID. Umbenennen verändert alte Werte nicht.
 
-Gemeinsame Eigenschaften einer Felddefinition: `id`, `label`, Art mit Konfiguration. Alle Felder sind optional.
+Gemeinsame Eigenschaften einer Felddefinition: `id`, `label`, `required`, `collapsedByDefault`, Art mit Konfiguration. Felder sind standardmäßig optional. `required` gilt nur, sobald der Baustein benutzt wird (mindestens ein Feld beantwortet). Es gibt keine Vorgabewerte. Umgesetzt in `shared/.../data/event/field/`, Katalog und Regeln: `docs/EVENT_BLOCK_CATALOG.md`.
 
 | Feldart | Deckt ab | Wert | Stufe |
 |---|---|---|---|
 | `Text` | Freitext | Text | 1 |
 | `Terms` | Autocomplete-Chips mit eigenen Begriffen | Liste von Begriffen | 1 |
-| `Number` (Nachkommastellen, Einheit?, min?, max?, Zähler?) | Ganzzahl, Dezimalzahl, Zahl mit Einheit, Zählwert | Zahl (`Double`) | 1 |
+| `Number` (Nachkommastellen, min?, max?, Zähler?, zulässige Einheiten?) | Ganzzahl, Dezimalzahl, Zahl mit Einheit, Zählwert | Zahl (`Double`), bei Feldern mit Einheiten zusammen mit der gewählten Einheit | 1 |
 | `Scale` (min, max, Beschriftungen) | Skala mit Definition | ganze Zahl | 1 |
 | `Choice` (Optionen, mehrfach ja/nein) | Einfach-/Mehrfachauswahl | Menge von Options-IDs | 1 |
 | `TriState` | Ja/Nein/Unbekannt | `YES`, `NO`, `UNKNOWN` | 1 |
 | `Group` (Unterfelder) | zusammengesetzter Messwert (Blutdruck) | Werte der Unterfelder | 2 |
-| `DateTime` | Datum/Uhrzeit | Zeitpunkt | 2 |
+| `DateTime` | Datum/Uhrzeit | Zeitpunkt (Millisekunden, UTC) | 1 (vorgezogen 30.11.2026) |
+| `Duration` | Dauer einer Beobachtung | ganze Minuten | 1 (neu) |
+| `Confirmation` | bewusste Ereignisbestätigung | bestätigt | 1 (neu 30.11.2026) |
 | `BodyRegion` | Körperregion | Menge von Regionen | 3 |
 | `Attachment` | Foto/Datei-Referenz | Referenz | 3 |
 | `EventRef` | Referenz auf verknüpftes Event | Event-ID | 3 |
 
 Hinweise:
-- **Dauer** ist keine Feldart, sondern `Event.durationMinutes` (für den Kalender). Die Oberfläche bietet Voreinstellungen wie 30 Minuten, 2 Stunden, 10 Stunden.
+- **Dauer:** `Event.durationMinutes` gibt es nicht mehr (Datenbank-Version 8). Die Dauer einer Beobachtung steht als `Duration`-Feld im `valuesJson`, nur wo sie für den Zweck des Bausteins sinnvoll ist. Intern Minuten, in der Oberfläche Stunden und Minuten. Sie wird nie automatisch als Dauer eines Trackables gedeutet. Siehe `docs/PLAN_DURATION_FIELD.md`.
 - **Wiederverwendung** in Version 1 über Vorlagen im Code (z. B. "Schmerzintensität 0–10"), die beim Anlegen einer Definition *kopiert* werden. Gemeinsam geteilte Felddefinitionen kommen später.
 - JSON wird im Repository mit `kotlinx-serialization` (sealed interface) umgewandelt. In der Datenbank bleibt es einfacher Text.
 
 ## 6. Zeit und Kalender
 
 - `occurredAt` ist der Ereigniszeitpunkt (Beginn). `recordedAt` ist der Erfassungszeitpunkt. Bei Umwandlung einer QuickNote übernimmt `recordedAt` den Eingabezeitpunkt der QuickNote (`enteredAt`). `occurredAt` wird im Bearbeitungsprozess zunächst mit demselben Wert vorbelegt und kann korrigiert werden.
-- Mit `durationMinutes` zeigt der Kalender das Event an **allen** berührten Tagen (Zeitzone des Geräts). Ohne Dauer nur am Starttag. Ein Event bleibt ein Datensatz.
+- Ein Event erscheint am Tag von `occurredAt`. Ob Events mit einem `Duration`-Feld an allen berührten Tagen erscheinen, ist **offen** (siehe `docs/PLAN_DURATION_FIELD.md`, die frühere Regel über `durationMinutes` entfällt). Ein Event bleibt ein Datensatz. Eine fortlaufende Menstruation ist ein übergeordneter Zeitraum mit Tages-Events, keine Dauer in Minuten.
 - Der Kalendertag ist eine berechnete Zusammenfassung (offene QuickNotes, Events, Medikamente genommen). Es gibt keine Tag-Tabelle.
 
 ## 7. Umsetzung in Stufen
@@ -135,11 +137,11 @@ Hinweise:
 - Noch offen: die Umwandlung QuickNote → Event(s) in einer Room-Transaktion, die Suche von Definitionen (Abschnitt 8), die Erkennung mehrerer Begriffe, die JSON-Felder, das Start-Set und die Oberfläche.
 
 **Bewusst später:**
-- Feldarten `Group`, `DateTime`, `BodyRegion`, `Attachment`, `EventRef`.
+- Feldarten `Group`, `BodyRegion`, `Attachment`, `EventRef` (`DateTime` wurde vorgezogen).
 - Gemeinsam geteilte Felddefinitionen mit Versionierung (Bedeutung alter Werte bei geänderter Skala).
 - Indextabelle für Werte, falls Auswertungen über JSON zu langsam werden.
 - CGM und große Mengen von Messwerten über Health Connect/HealthKit statt als einzelne Events.
-- Einheiten und Umrechnung (mg/dl, mmol/l), Messkontext als eigene Auswahl.
+- Umrechnung zwischen Einheiten und Messkontext als eigene Auswahl. (Wählbare Einheiten mit stabilen Kennungen sind umgesetzt, siehe `docs/EVENT_BLOCK_CATALOG.md`. Es wird nie automatisch umgerechnet.)
 - Gewichtetes Lernen und Verwaltung der gelernten Zuordnungen in den Einstellungen.
 - Medikamenten-Statistik, Musteranalyse, Erinnerungen, Export, Synchronisierung.
 - Löschmarkierungen für Geräteabgleich.
@@ -158,3 +160,4 @@ Hinweise:
 - **Endgültiger Anzeigename** des Rest-Trackables ("Sonstiges" ist ein Arbeitstitel). Er wird in der Datenbank gespeichert und sollte vor einer Veröffentlichung feststehen.
 - **Mehrsprachigkeit der Namen (Produktziel, Beschluss 30.11.2026):** Die App soll später mit geringem Aufwand in weiteren Sprachen nutzbar sein. Namen von System-Einträgen ("Notiz", "Sonstiges") stehen derzeit als deutscher Text in der Datenbank. Offen: Anzeigenamen von System-Einträgen zur Laufzeit aus String-Ressourcen anhand der festen System-ID bestimmen (Datenbankname dann nur Fallback). Gleiches gilt für das deutsche Start-Set der EventDefinitions. Vor einer Veröffentlichung klären.
 - **Verwaiste Definitionen:** Wird ein Baustein aus einer Maske entfernt, bleibt die kopierte Definition bestehen. Hängen keine Events mehr daran, bleibt sie als Überbleibsel zurück. Ob sie aufgeräumt oder ausgeblendet wird, ist offen.
+- **Katalog der Eventbausteine (Stand 02.12.2026):** 88 Vorlagen und Felddatenmodell sind umgesetzt, siehe `docs/EVENT_BLOCK_CATALOG.md`. Entschieden: `repeatable` bleibt nur in der Vorlage (keine Spalte), Einheiten sind wählbar und werden mit dem Wert gespeichert, die Dosierung ist ein eingeklapptes Feld mit Menge und Einheit. `Event.durationMinutes` ist entfernt, `valuesJson` wird beim Speichern verbindlich validiert. Offen u. a.: Menstruations-Zeitraumlogik, Reduzierung der Dauerfelder, Speicherung der gemerkten Einheiten.

@@ -8,7 +8,6 @@ data class EventDraft(
     val definitionId: String?,
     val note: String?,
     val occurredAt: Instant,
-    val durationMinutes: Int?,
     val trackableIds: List<String>,
     val valuesJson: String = "{}"
 ) {
@@ -19,7 +18,6 @@ data class EventDraft(
                 definitionId = null,
                 note = quickNote.text,
                 occurredAt =quickNote.enteredAt,
-                durationMinutes = null,
                 trackableIds = emptyList(),
             )
         }
@@ -29,7 +27,6 @@ data class EventDraft(
                 definitionId = null,
                 note = null,
                 occurredAt = now,
-                durationMinutes = null,
                 trackableIds = listOf(trackableId)
             )
         }

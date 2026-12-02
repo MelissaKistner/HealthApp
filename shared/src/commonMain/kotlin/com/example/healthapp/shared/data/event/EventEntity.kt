@@ -32,11 +32,9 @@ data class EventEntity(
     val occurredAt: Instant,
     //Wann in der App erfasst?
     val recordedAt: Instant,
-    // Optionale Dauer, bei null keine Angabe
-    val durationMinutes: Int? = null,
     // Originaltext der Quicknote
     val note: String? = null,
-    // Werte als JSON-Text
+    // Werte als JSON-Text (Feld-ID zu Wert). Eine Dauer steht, wo ein Baustein sie braucht, als DurationValue hier.
     val valuesJson: String = "{}",
     // Wann zuletzt geändert? Wichtig für Abgleich zwischen Geräten später.
     val updatedAt: Instant

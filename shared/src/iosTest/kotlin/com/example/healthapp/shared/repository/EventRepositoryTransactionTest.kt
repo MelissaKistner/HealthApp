@@ -69,7 +69,6 @@ class EventRepositoryTransactionTest {
         definitionId = definitionId,
         note = note,
         occurredAt = occurredAt,
-        durationMinutes = null,
         trackableIds = trackableIds
     )
 

@@ -7,6 +7,7 @@ import com.example.healthapp.shared.data.event.EventDefinitionEntity
 import com.example.healthapp.shared.data.event.EventEntity
 import com.example.healthapp.shared.data.event.EventTrackableEntity
 import com.example.healthapp.shared.data.event.EventType
+import com.example.healthapp.shared.data.event.field.EventValuesValidator
 import com.example.healthapp.shared.data.trackable.SystemTrackableIds.OTHER
 import com.example.healthapp.shared.data.trackable.TrackableEntity
 import com.example.healthapp.shared.data.event.SystemEventDefinitionIds.FREE_TEXT
@@ -84,13 +85,15 @@ class EventRepository(private val database: HealthDatabase, private val clock: C
         require(definition.archivedAt == null) {
             "Die ausgewählte Eventdefinition ist archiviert."
         }
+        // Die Werte müssen zur Definition passen (z. B. Blutdruck nur mit beiden Werten, Dosierung nur mit Einheit).
+        // Die Prüfung steht vor dem Speichern und bricht innerhalb der Transaktion alles ab.
+        EventValuesValidator.requireValid(definition.fieldsJson, draft.valuesJson)
         val uuid: String = Uuid.random().toString()
         val event = EventEntity(
             id = uuid,
             definitionId = definitionId,
             occurredAt = draft.occurredAt,
             recordedAt = recordedAt,
-            durationMinutes = draft.durationMinutes,
             note = draft.note,
             updatedAt = clock.now(),
             valuesJson = draft.valuesJson

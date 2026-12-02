@@ -34,14 +34,13 @@ Produktvision und Entscheidungen: `docs/PROJECT_VISION.md` (maßgeblich bei Konf
 - Event: Instanz einer Definition; Werte als JSON (Feld-ID → Wert); gehört immer zu mindestens
   einem Trackable (Fallback: "Sonstiges", Systemeintrag mit fester ID, nicht löschbar, wird erst bei
   Bedarf angelegt, auch zusammen mit anderen Trackables wählbar); Ereigniszeitpunkt getrennt
-  vom Erfassungszeitpunkt (`recordedAt` = Eingabezeitpunkt der QuickNote); optionale geschätzte Dauer
-  (im Kalender an allen berührten Tagen); `note` = Freitext des Freitext-Events (Typ `GENERAL`); bei QuickNotes zunächst deren Text, frei änderbar.
+  vom Erfassungszeitpunkt (`recordedAt` = Eingabezeitpunkt der QuickNote); eine Dauer gibt es nur als `Duration`-Feld im `valuesJson` eines Bausteins, der sie braucht (nie als Spalte, nie automatisch auf Trackables übertragen, siehe `docs/PLAN_DURATION_FIELD.md`); `note` = Freitext des Freitext-Events (Typ `GENERAL`); bei QuickNotes zunächst deren Text, frei änderbar.
 - Trackable: gruppiert Events (Tagebuch), hat keine Felder. Archivieren statt löschen.
   Es besitzt zusätzlich eine konfigurierbare Erfassungsmaske aus Bausteinen (Baustein = EventDefinition,
   Reihenfolge einstellbar). Die Konfiguration bestimmt, was erfasst werden kann, nicht was erfasst werden muss.
   Ein Speichern kann mehrere Events erzeugen (eine Transaktion); nicht ausgefüllte Bausteine erzeugen keine Events.
   Details: `docs/DATA_MODEL.md`, Abschnitt 3a.
-- Vollständiges Datenmodell und Umsetzungsstufen: `docs/DATA_MODEL.md`.
+- Vollständiges Datenmodell und Umsetzungsstufen: `docs/DATA_MODEL.md`. Feldarten, Einheiten und Katalog der Eventbausteine: `docs/EVENT_BLOCK_CATALOG.md`.
 - Day: berechnete Zusammenfassung für den Kalender, keine eigene Tabelle
   (außer bewusst anders entschieden).
 - Vorschlagskatalog = die EventDefinitions: deutsche Begriffe, vom Nutzer pflegbar und ausblendbar.
@@ -52,6 +51,7 @@ Produktvision und Entscheidungen: `docs/PROJECT_VISION.md` (maßgeblich bei Konf
   (kein `java.time`, keine Android-Klassen im Datenmodell).
 - Keine Lambdas oder UI-Typen in serialisierbaren Modellen.
 - Stabile IDs (UUID) und Änderungszeitstempel für späteren Sync.
+- `valuesJson` wird beim Speichern gegen die Eventdefinition validiert (`EventValuesValidator`).
 - Datenbank-Migrationen: Bis zur ersten Veröffentlichung bzw. zum ersten echten Datenbestand gibt es keine
   (bei Schemaänderung App auf dem Testgerät neu installieren). Ab dann braucht jede Schemaänderung eine Migration mit Test.
 - Texte nicht fest im Code, sondern vorbereitet für Mehrsprachigkeit.

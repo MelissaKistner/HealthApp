@@ -77,7 +77,6 @@ class EventRepositorySaveEventDraftsTest {
         definitionId = definitionId,
         note = note,
         occurredAt = occurredAt,
-        durationMinutes = null,
         trackableIds = trackableIds
     )
 

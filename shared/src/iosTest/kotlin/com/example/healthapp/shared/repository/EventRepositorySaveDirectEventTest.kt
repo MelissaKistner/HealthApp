@@ -5,6 +5,11 @@ import com.example.healthapp.shared.data.HealthDatabase
 import com.example.healthapp.shared.data.createHealthDatabase
 import com.example.healthapp.shared.data.event.EventDefinitionEntity
 import com.example.healthapp.shared.data.event.EventType
+import com.example.healthapp.shared.data.event.field.DurationFieldDefinition
+import com.example.healthapp.shared.data.event.field.DurationValue
+import com.example.healthapp.shared.data.event.field.FieldJson
+import com.example.healthapp.shared.data.event.field.ScaleFieldDefinition
+import com.example.healthapp.shared.data.event.field.ScaleValue
 import com.example.healthapp.shared.data.quicknote.QuickNoteEntity
 import com.example.healthapp.shared.data.trackable.SystemTrackableIds.OTHER
 import com.example.healthapp.shared.data.trackable.TrackableEntity
@@ -53,7 +58,13 @@ class EventRepositorySaveDirectEventTest {
                 id = definitionId,
                 name = "Kopfschmerzen",
                 eventType = EventType.SYMPTOM,
-                fieldsJson = "[]",
+                // Eine Skala und eine Dauer: Die Werte im Draft müssen dazu passen
+                fieldsJson = FieldJson.encodeFields(
+                    listOf(
+                        ScaleFieldDefinition("intensity", "Stärke", min = 0, max = 10),
+                        DurationFieldDefinition("duration", "Dauer")
+                    )
+                ),
                 isPredefined = false,
                 updatedAt = createdAt
             )
@@ -83,9 +94,10 @@ class EventRepositorySaveDirectEventTest {
         definitionId = definitionId,
         note = "Seit dem Morgen",
         occurredAt = occurredAt,
-        durationMinutes = 120,
         trackableIds = trackableIds,
-        valuesJson = """{"intensity":7}"""
+        valuesJson = FieldJson.encodeValues(
+            mapOf("intensity" to ScaleValue(7), "duration" to DurationValue(120))
+        )
     )
 
     private suspend fun countEvents() = database.eventDao().observeAll().first().size
@@ -109,9 +121,12 @@ class EventRepositorySaveDirectEventTest {
         assertEquals(definitionId, event.definitionId)
         assertEquals(occurredAt, event.occurredAt)
         assertEquals(saveTime, event.recordedAt, "recordedAt ist bei direkter Erfassung der Speicherzeitpunkt.")
-        assertEquals(120, event.durationMinutes)
         assertEquals("Seit dem Morgen", event.note)
-        assertEquals("""{"intensity":7}""", event.valuesJson)
+        // Die Dauer steht als DurationValue in den Werten
+        assertEquals(
+            mapOf("intensity" to ScaleValue(7), "duration" to DurationValue(120)),
+            FieldJson.decodeValues(event.valuesJson)
+        )
         assertEquals(setOf(trackableAId, trackableBId), database.eventTrackableDao().getTrackableIdsForEvent(event.id).toSet())
     }
 
