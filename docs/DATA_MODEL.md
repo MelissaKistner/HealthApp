@@ -124,7 +124,9 @@ Hinweise:
 ## 6. Zeit und Kalender
 
 - `occurredAt` ist der Ereigniszeitpunkt (Beginn). `recordedAt` ist der Erfassungszeitpunkt. Bei Umwandlung einer QuickNote übernimmt `recordedAt` den Eingabezeitpunkt der QuickNote (`enteredAt`). `occurredAt` wird im Bearbeitungsprozess zunächst mit demselben Wert vorbelegt und kann korrigiert werden.
-- Ein Event erscheint am Tag von `occurredAt`. Ob Events mit einem `Duration`-Feld an allen berührten Tagen erscheinen, ist **offen** (siehe `docs/PLAN_DURATION_FIELD.md`, die frühere Regel über `durationMinutes` entfällt). Ein Event bleibt ein Datensatz. Eine fortlaufende Menstruation ist ein übergeordneter Zeitraum mit Tages-Events, keine Dauer in Minuten.
+- **Drei getrennte Konzepte:** *Zeitpunkt* (`occurredAt`), *Dauer* (optionales `Duration`-Feld des Bausteins, ungefähr, ohne Start- und Enduhrzeit, nur in passenden Bausteinen) und *fortlaufender Zeitraum* (mehrere Kalendertage, eigene Zeitraumlogik, z. B. Menstruation).
+- Ein einzelnes Event gehört zu seinem dokumentierten Kalendertag (Tag von `occurredAt`, Zeitzone des Geräts). Seine Dauer erzeugt **keine** zusätzlichen Kalendertage und keine zusätzlichen dokumentierten Trackable-Tage (Beschluss 02.12.2026, die frühere Regel "alle berührten Tage" entfällt). Ein Event bleibt ein Datensatz.
+- Fortlaufende Zustände wie Menstruation: Tages-Einträge in zwei unterscheidbaren Zuständen (bewusst bestätigt, automatisch angenommen). Noch nicht spezifiziert, siehe `docs/EVENT_BLOCK_CATALOG.md`, Offene Punkte.
 - Der Kalendertag ist eine berechnete Zusammenfassung (offene QuickNotes, Events, Medikamente genommen). Es gibt keine Tag-Tabelle.
 
 ## 7. Umsetzung in Stufen

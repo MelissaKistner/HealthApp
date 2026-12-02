@@ -31,14 +31,16 @@ Stand: 02.12.2026. **Durchgeführt** (Datenbank-Version 8). Dieses Dokument häl
 **Keine Migration:** Es gibt keine echten Daten, die App ist unveröffentlicht. Nach `CLAUDE.md` gibt es bis zur ersten
 Veröffentlichung keine Migrationen. Auf Testgeräten muss die App neu installiert werden (Datenbank-Version 7 auf 8).
 
-## Folgen für den Kalender
+## Folgen für den Kalender (Beschluss 02.12.2026)
 
-- Der neue Kalender liest keine Spalte. Ein Event erscheint **am Starttag** (`occurredAt`).
-- Das **Anzeigen an allen berührten Tagen** (bisher über `durationMinutes`) entfällt vorerst. Es gibt keinen allgemeinen
-  Mechanismus mehr, der dafür die Dauer aus beliebigen Definitionen holt.
-- **Zu klären:** `PROJECT_VISION.md` (Zeilen 450 und 486) und `DATA_MODEL.md` Abschnitt 6 beschreiben noch "Events mit
-  geschätzter Dauer erscheinen im Kalender an allen berührten Tagen". Das ist jetzt nicht mehr so beschlossen. Die Vision ist
-  maßgeblich bei Konflikten, deshalb wurde sie **nicht** eigenmächtig geändert.
+- Zeitpunkt, Dauer und fortlaufender Zeitraum sind getrennte Konzepte. Eine Dauer braucht keine genaue Start- und
+  Enduhrzeit ("Drehschwindel, ungefähr eine Stunde"), sie bleibt optional und steht nur in passenden Bausteinen.
+- Ein einzelnes Event wird seinem dokumentierten Kalendertag zugeordnet (`occurredAt`). Seine Dauer erzeugt **keine**
+  zusätzlichen Kalendertage und keine zusätzlichen dokumentierten Trackable-Tage. Die frühere Regel "Events mit geschätzter
+  Dauer erscheinen an allen berührten Tagen" ist überholt und aus `PROJECT_VISION.md` und `DATA_MODEL.md` entfernt.
+- Fortlaufende Zustände (Menstruation) nutzen eine eigene Zeitraumlogik mit automatisch angenommenen und bewusst
+  bestätigten Tages-Einträgen. Sie ist noch nicht spezifiziert und nicht zur Umsetzung freigegeben.
+- Die Kalenderlogik selbst ist nicht implementiert.
 - Schlaf wird aus Schlafbeginn und Aufwachzeit (`DateTime`) berechnet und im Kalender dem Aufwachdatum zugeordnet.
 
 ## Validierung im Repository

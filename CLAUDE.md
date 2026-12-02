@@ -35,6 +35,8 @@ Produktvision und Entscheidungen: `docs/PROJECT_VISION.md` (maßgeblich bei Konf
   einem Trackable (Fallback: "Sonstiges", Systemeintrag mit fester ID, nicht löschbar, wird erst bei
   Bedarf angelegt, auch zusammen mit anderen Trackables wählbar); Ereigniszeitpunkt getrennt
   vom Erfassungszeitpunkt (`recordedAt` = Eingabezeitpunkt der QuickNote); eine Dauer gibt es nur als `Duration`-Feld im `valuesJson` eines Bausteins, der sie braucht (nie als Spalte, nie automatisch auf Trackables übertragen, siehe `docs/PLAN_DURATION_FIELD.md`); `note` = Freitext des Freitext-Events (Typ `GENERAL`); bei QuickNotes zunächst deren Text, frei änderbar.
+- Zeit: Zeitpunkt (`occurredAt`), Dauer (optionales `Duration`-Feld, ungefähr, ohne Start/Ende) und fortlaufender Zeitraum (z. B. Menstruation, eigene Zeitraumlogik) sind getrennte Konzepte.
+  Ein Event gehört zu seinem Kalendertag, eine Dauer erzeugt keine zusätzlichen Tage oder dokumentierten Trackable-Tage.
 - Trackable: gruppiert Events (Tagebuch), hat keine Felder. Archivieren statt löschen.
   Es besitzt zusätzlich eine konfigurierbare Erfassungsmaske aus Bausteinen (Baustein = EventDefinition,
   Reihenfolge einstellbar). Die Konfiguration bestimmt, was erfasst werden kann, nicht was erfasst werden muss.

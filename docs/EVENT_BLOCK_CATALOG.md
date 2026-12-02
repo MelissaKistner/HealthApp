@@ -250,15 +250,31 @@ nicht als Gesundheits-Event und nach Möglichkeit ohne neue Room-Tabelle. Reihen
 
 Dosierungen sind ausgenommen: weder zuletzt verwendete Dosierungen noch Dosierungseinheiten werden gemerkt (`UnitGroup.DOSE`).
 
+**Prüfung gegen die offizielle Dokumentation (02.12.2026, `developer.android.com/kotlin/multiplatform/datastore` und die Release-Seite von DataStore):**
+
+- DataStore unterstützt Kotlin Multiplatform ab Version 1.1.0. In KMP-Projekten wird **nur DataStore Preferences** unterstützt (wörtlich: "Only DataStore Preferences is supported in KMP projects"). Das reicht für diesen Zweck.
+- Aktuelle **stabile** Version laut Release-Seite: **1.3.0** (21.10.2026). Dazu gibt es 1.3.0-rc01 und Alphas, die wir nicht brauchen.
+- Die Seite zeigt Beispiele für **Android und iOS** (`iosMain`), Web und JVM. Eine ausdrückliche Liste der Ziele `iosArm64` und `iosSimulatorArm64` steht dort nicht, das müsste ein Probe-Build zeigen.
+- Abhängigkeiten für `commonMain` laut Seite: `androidx.datastore:datastore-core:1.3.0` und `androidx.datastore:datastore-preferences-core:1.3.0`.
+- Erzeugung: gemeinsame Funktion `createDataStore(storage)`, je Plattform ein anderer `Storage`: Android mit `FileStorage` (Datei im `filesDir`, braucht einen `Context`), iOS mit `OkioStorage` (Datei im Dokumentenverzeichnis über `NSFileManager`, mit `@OptIn(ExperimentalForeignApi::class)`). Das ist dieselbe Aufteilung wie beim Datenbank-Builder.
+- **Nicht geklärt:** Das iOS-Beispiel der Seite benutzt Okio-Klassen (`OkioStorage`, `FileSystem.SYSTEM`). Ob dafür eine zusätzliche Okio-Abhängigkeit in unser Projekt muss, ist auf der Seite nicht aufgelistet und müsste ein Probe-Build zeigen. Die Release-Seite empfiehlt außerdem ab 1.3.0-alpha07 die neuere `DataStore.Builder`-API statt `DataStoreFactory`. Das KMP-Beispiel nutzt noch `DataStoreFactory`. Der Abschnitt der Release-Seite ab etwa Zeichen 39.900 war für die Prüfung nur als Zusammenfassung verfügbar und wurde nicht verwertet.
+- **Einordnung:** DataStore Preferences ist im bestehenden KMP-Projekt mit iOS offiziell nutzbar und passt zur Architektur. Es bleibt eine neue Abhängigkeit (zwei Artefakte) und braucht je Plattform einen kleinen Aufbau. Die Entscheidung dafür liegt bei dir.
+
+**Geräteregion (Prüfung 02.12.2026):**
+
+- **Android:** Die offizielle Dokumentation sagt **nicht**, ob `Locale.getDefault().country` die in den Systemeinstellungen gewählte Region liefert. Ab Android 14 gibt es *regionale Einstellungen* (Temperatureinheit, erster Wochentag, Zahlensystem), lesbar über `androidx.core.text.util.LocalePreferences` (Artefakt `androidx.core:core`, ab 1.12.0), z. B. `getTemperatureUnit()`. Diese API hat **keinen Länder-Getter**. Sie wäre für die Temperatureinheit nützlich, nicht für kg/lb, Blutzucker oder Volumen.
+- **iOS:** Die Apple-Seite war nicht abrufbar, die Region-API ist **nicht anhand der Dokumentation geprüft**. Vor der Umsetzung in der Xcode-Dokumentation nachsehen.
+- **Folge:** Die Funktion für die Geräteregion ist eine kleine `expect/actual`-Funktion. Ihr Verhalten muss je Plattform geprüft werden, bevor wir uns darauf verlassen. Bis dahin gilt ohne Regionsangabe die metrische Voreinstellung.
+
+Die Alternativen, falls ihr DataStore nicht wollt:
+
 | Variante | Vorteil | Nachteil |
 |---|---|---|
-| **A. DataStore Preferences** (offizielle androidx-Bibliothek, laut Hersteller für Multiplatform verfügbar) | offiziell, Kotlin-Coroutines/Flow wie das Repository, atomar, Android und iOS | neue Abhängigkeit, je Plattform ein Aufbau mit Dateipfad (ähnlich dem Datenbank-Builder). **Version und iOS-Stand wurden noch nicht gegen die aktuelle Dokumentation geprüft** |
 | B. multiplatform-settings (Drittanbieter) | sehr einfache Schlüssel-Wert-Schnittstelle | Drittanbieter-Abhängigkeit, kein Flow von Haus aus |
 | C. Eigene kleine `expect/actual`-Klasse (SharedPreferences, NSUserDefaults) | keine Abhängigkeit, wenig Code | Android braucht einen Context, mehr eigener Code zu pflegen |
-| D. Room-Tabelle `ui_preferences` | keine neue Abhängigkeit | mischt UI-Einstellungen in die Gesundheitsdatenbank, du wolltest ohne Not keine Tabelle |
+| D. Room-Tabelle `ui_preferences` | keine neue Abhängigkeit | mischt UI-Einstellungen in die Gesundheitsdatenbank |
 
-**Empfehlung: A.** Sie passt zum Stil der App (Flows, Coroutines) und braucht keine eigene Plattformlogik für die Daten.
-Falls keine neue Abhängigkeit gewünscht ist: C.
+**Empfehlung bleibt A (DataStore Preferences).**
 
 Unabhängig davon in der Schicht davor:
 - Eine kleine Schnittstelle `UnitPreferenceStore` (lesen und schreiben je `UnitGroup`) in `commonMain`, damit die Fachlogik
@@ -287,8 +303,8 @@ Unabhängig davon in der Schicht davor:
   - Eine Korrektur des Zeitraums löscht nie andere, manuell erfasste Events.
   - Ein Blutungszeitraum umfasst mehrere Kalendertage und ist **keine** Eventdauer in Minuten.
   - Vorbereitet sind nur die Bausteine `menstrual_bleeding` (Beginn/Ende) und `bleeding_intensity`, beide vorläufig.
-- **Dauerfelder:** Vorschlag zur Reduzierung (35 auf 16 bis 20 Vorlagen) siehe oben, wartet auf deine Entscheidung. Ob der Kalender Events mit Dauer an mehreren Tagen zeigt, ist offen (`PLAN_DURATION_FIELD.md`).
-- **Einheitenpräferenzen:** Speichervariante (Empfehlung DataStore Preferences, neue Abhängigkeit) und die Funktion für die Geräteregion warten auf Entscheidung und Prüfung der aktuellen Dokumentation.
+- **Dauerfelder:** Vorschlag zur Reduzierung siehe oben. Zwischenstand 02.12.2026: Übelkeit, Husten und Unterleibskrämpfe tendieren zur Entfernung, Zwischenblutung wird zusammen mit der Zeitraumlogik entschieden, das Dauerfeld bei Schwindel bleibt ausdrücklich erhalten. Die konkrete Liste wartet auf Freigabe, im Katalog ist noch nichts geändert.
+- **Einheitenpräferenzen:** DataStore Preferences ist laut Dokumentation nutzbar (stabil 1.3.0, iOS-Beispiel vorhanden). Offen: Entscheidung für die neue Abhängigkeit, ein Probe-Build für iOS (Okio) und die geprüfte Regions-Funktion je Plattform.
 - **Regionale Voreinstellungen** (`RegionalUnitDefaults`): Maßgeblich ist die **Geräteregion**. Die Zuordnung Region zu Einheit ist ein Vorschlag zur Prüfung.
 - **Einheiten im Auswertungsteil:** Werte in verschiedenen Einheiten werden nicht umgerechnet. Falls Auswertungen sie vergleichen sollen, braucht es dafür eine eigene, ausdrücklich beschlossene Umrechnung.
 - **Körperregion** als Auswahlliste ohne Gruppierung. Eine eigene Feldart `BodyRegion` kommt in Stufe 3.

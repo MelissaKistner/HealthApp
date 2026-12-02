@@ -447,7 +447,10 @@ Dieser Abschnitt hält Entscheidungen fest, die nach dem ursprünglichen Vision-
 - Das Rest-Trackable heißt „Sonstiges“. Es ist ein Systemeintrag: immer vorhanden, nicht löschbar, neutral benannt (kein Bezug zu Krankheit). Dort landen z. B. Schmerzmittel bei Rückenschmerz nach dem Verheben. „Sonstiges“ kann auch zusammen mit anderen Trackables gewählt werden (z. B. „Migräne“ und „Sonstiges“). Der Eintrag wird erst bei Bedarf angelegt, seine ID ist fest. Der Anzeigename „Sonstiges“ ist ein Arbeitstitel und noch nicht endgültig.
 - Ein Event gehört immer zu mindestens einem Trackable. Nur die QuickNote ist der Zustand „noch nicht eingeordnet“.
 - Der Eingabezeitpunkt der QuickNote bleibt als Erfassungszeitpunkt des Events erhalten. Er ist zugleich der Standard-Ereigniszeitpunkt, der von der Nutzerin korrigiert werden kann.
-- Statt Start- und Endzeit gibt es eine geschätzte Dauer (z. B. 2, 5 oder 10 Stunden).
+- Zeitpunkt, Dauer und fortlaufender Zeitraum sind getrennte Konzepte (Stand 02.12.2026, ersetzt die frühere Regel „statt Start- und Endzeit eine geschätzte Dauer“):
+  - **Zeitpunkt:** Wann eine Beobachtung stattgefunden hat. Jedes Event hat seine zeitliche Einordnung.
+  - **Dauer:** Wie lange ein einzelnes Ereignis ungefähr oder genau anhielt (z. B. „Drehschwindel, ungefähr eine Stunde“). Sie ist optional, kommt ohne genaue Start- und Enduhrzeit aus und wird nur in fachlich passenden Bausteinen angeboten, als Feld des Bausteins. Eingabe und Anzeige in Stunden und Minuten.
+  - **Fortlaufender Zeitraum:** Ein über mehrere Kalendertage verwalteter Zustand, z. B. eine Menstruationsblutung. Er hat eine eigene Zeitraumlogik (siehe unten) und ist keine Dauer in Minuten.
 
 ### Events und Tage
 
@@ -477,13 +480,14 @@ Dieser Abschnitt hält Entscheidungen fest, die nach dem ursprünglichen Vision-
 - Die Konfiguration bestimmt, was dokumentiert werden kann, nicht was dokumentiert werden muss. Nicht ausgefüllte Bausteine erzeugen keine Events. Ein Speichern kann mehrere Events erzeugen (eine Transaktion).
 - Das allgemeine Notizfeld ist in jeder Maske vorhanden. Bei vorhandenem Text entsteht ein eigenes Freitext-Event.
 - Beim Bearbeiten einer QuickNote wählt die Nutzerin ein Trackable. Dessen Maske öffnet sich mit vorbelegtem Text. Die angezeigten Bausteine stammen immer vom geöffneten Trackable. Zusätzliche Zuordnungen zu weiteren Trackables (aufklappbare Pillen) ändern nur die Zuordnung.
-- Ein Kalendertag mit mindestens einem bewusst einem Trackable zugeordneten Event gilt als dokumentierter Tag dieses Trackables (z. B. Migränetag). Pflichtangaben gibt es nicht. Ausgewertet werden zeitliche Überschneidungen zwischen Trackables, nie Kausalität.
+- Ein Kalendertag mit mindestens einem bewusst einem Trackable zugeordneten Event gilt als dokumentierter Tag dieses Trackables (z. B. Migränetag). Pflichtangaben gibt es nicht. Eine Dauer erzeugt keine zusätzlichen dokumentierten Tage. Ausgewertet werden zeitliche Überschneidungen zwischen Trackables, nie Kausalität.
 - Technische Umsetzung der Konfiguration: `docs/DATA_MODEL.md`, Abschnitt 3a.
 - Die Felder gehören zur *Eventdefinition* (z. B. „Blutdruck“ → systolisch, diastolisch). Jede Person kann eigene Eventdefinitionen mit eigenen Feldern anlegen und so die App an die eigene Gesundheitssituation anpassen.
 - Vorgegebene Definitionen und Vorlagen sind erlaubt, aber immer anpassbar.
 - Es gibt neun Eventtypen (Beschwerde, Medikament, Beobachtung, Exposition, Messwert, Körperlicher Vorgang, Aktivität, Schlaf/Erholung, Allgemein). Jede Definition hat genau einen Typ.
 - Trackables, Definitionen und Begriffe werden ausgeblendet statt gelöscht. Die Daten bleiben abrufbar.
-- Events mit geschätzter Dauer erscheinen im Kalender an allen berührten Tagen.
+- Ein einzelnes Event wird seinem dokumentierten Kalendertag zugeordnet (Stand 02.12.2026, ersetzt die frühere Regel „Events mit geschätzter Dauer erscheinen an allen berührten Tagen“). Seine Dauer erzeugt nicht automatisch zusätzliche Kalendertage oder dokumentierte Trackable-Tage. Die Dauer eines Events wird nie automatisch als Gesamtdauer eines Trackables oder einer Erkrankung gedeutet (die Dauer von Kopfschmerzen ist nicht zwingend die Dauer einer Migräneattacke).
+- Ausdrücklich vorgesehene fortlaufende Zustände wie Menstruationsblutungen verwenden eine eigene Zeitraumlogik mit zwei unterscheidbaren Zuständen der Tages-Einträge: **bewusst dokumentiert bzw. bestätigt** und **automatisch aus dem laufenden Zeitraum angenommen**. Angenommene Tage erscheinen im Kalender z. B. blasser und sind **auch ohne Farbwahrnehmung** erkennbar. Angaben zu ergänzen oder zu bestätigen ist freiwillig und keine unerledigte Pflichtaufgabe. „Keine Blutung“ ist eine bewusst dokumentierbare Tagesangabe und beendet den übergeordneten Zeitraum nicht. Die Fortführungslogik ist noch nicht spezifiziert und nicht zur Umsetzung freigegeben.
 
 ### Technik
 
