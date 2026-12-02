@@ -7,6 +7,8 @@ plugins {
     alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.kotlin.ksp)
     alias(libs.plugins.androidx.room)
+    // Erzeugt den Code für die JSON-Umwandlung (Felddefinitionen und Werte).
+    alias(libs.plugins.jetbrains.kotlin.serialization)
 }
 
 kotlin {
@@ -39,6 +41,7 @@ kotlin {
             implementation(libs.androidx.room.runtime)
             implementation(libs.androidx.sqlite.bundled)
             implementation(libs.kotlinx.datetime)
+            implementation(libs.kotlinx.serialization)
         }
         // Tests laufen auf dem iOS-Simulator (siehe src/iosTest), dort gibt es eine In-Memory-Datenbank ohne Context.
         commonTest.dependencies {
