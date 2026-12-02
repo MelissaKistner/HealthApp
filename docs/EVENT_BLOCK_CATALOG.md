@@ -215,7 +215,7 @@ Unterleibskrämpfe.
 Blutdruck, alle Messwerte, Medikamenteneinnahme und alle übrigen Bausteine haben keine Dauer. Es gibt keinen Mechanismus, der aus
 der Dauer eines Events die Dauer eines Trackables ableitet.
 
-## Einheitenpräferenzen (Vorschlag, nicht umgesetzt)
+## Einheitenpräferenzen (umgesetzt, 02.12.2026)
 
 Die zuletzt gewählte Einheit je Einheitengruppe (z. B. Temperatur: °F) soll **dauerhaft als UI-Präferenz** gespeichert werden,
 nicht als Gesundheits-Event und nach Möglichkeit ohne neue Room-Tabelle. Reihenfolge der Vorauswahl:
@@ -241,13 +241,13 @@ Dosierungen sind ausgenommen: weder zuletzt verwendete Dosierungen noch Dosierun
 - **Aufbau:** `commonMain`: `createUiPreferencesDataStore(storage)`. `androidMain`: `createAndroidUiPreferencesDataStore(context)` mit Datei im `filesDir`. `iosMain`: `createIosUiPreferencesDataStore()` mit Datei im Dokumentenordner.
 - **Geprüft:** Android, iOS-Simulator und iOS-Gerät (`iosArm64`) kompilieren. Auf dem iOS-Simulator laufen drei Tests (leer, Schreiben und Lesen nach "Neustart", Überschreiben). **Nicht geprüft:** der Laufzeitbetrieb auf Android (nur Kompilierung) und das Verhalten auf einem echten iOS-Gerät.
 - **Regel:** Pro Datei darf es nur **eine** DataStore-Instanz geben. Die App erzeugt sie einmal und gibt sie weiter.
-- Es gibt noch keine Anwendung davon (kein `UnitPreferenceStore`, keine gespeicherte Einheit). Das ist der nächste Schritt.
+- Anwendung davon: siehe "Umsetzung" unten.
 
 **Geräteregion (Prüfung 02.12.2026):**
 
 - **Android:** Die offizielle Dokumentation sagt **nicht**, ob `Locale.getDefault().country` die in den Systemeinstellungen gewählte Region liefert. Ab Android 14 gibt es *regionale Einstellungen* (Temperatureinheit, erster Wochentag, Zahlensystem), lesbar über `androidx.core.text.util.LocalePreferences` (Artefakt `androidx.core:core`, ab 1.12.0), z. B. `getTemperatureUnit()`. Diese API hat **keinen Länder-Getter**. Sie wäre für die Temperatureinheit nützlich, nicht für kg/lb, Blutzucker oder Volumen.
-- **iOS:** Die Apple-Seite war nicht abrufbar, die Region-API ist **nicht anhand der Dokumentation geprüft**. Vor der Umsetzung in der Xcode-Dokumentation nachsehen.
-- **Folge:** Die Funktion für die Geräteregion ist eine kleine `expect/actual`-Funktion. Ihr Verhalten muss je Plattform geprüft werden, bevor wir uns darauf verlassen. Bis dahin gilt ohne Regionsangabe die metrische Voreinstellung.
+- **iOS:** Die Apple-Seite war nicht abrufbar. Stattdessen **im Simulator geprüft**: `NSLocale.currentLocale.countryCode` liefert dort einen zweistelligen Ländercode (`DE`), ein Test sichert das ab. Auf einem echten Gerät und bei geänderter Region in den Einstellungen nicht geprüft.
+- **Folge:** `deviceRegionCode()` ist eine kleine `expect/actual`-Funktion (`DeviceRegion.android.kt`, `DeviceRegion.ios.kt`). Ohne Regionsangabe gilt die metrische Voreinstellung. **Android ist nur kompiliert, nicht auf einem Gerät geprüft** und nutzt `Locale.getDefault().country`.
 
 Die Alternativen, falls ihr DataStore nicht wollt:
 
@@ -259,13 +259,10 @@ Die Alternativen, falls ihr DataStore nicht wollt:
 
 **Entscheidung: A (DataStore Preferences 1.2.1), siehe Probe-Build.**
 
-Unabhängig davon in der Schicht davor:
-- Eine kleine Schnittstelle `UnitPreferenceStore` (lesen und schreiben je `UnitGroup`) in `commonMain`, damit die Fachlogik
-  nicht von der Speicherung abhängt und sich testen lässt.
-- Die **Geräteregion** liefert eine kleine plattformspezifische Funktion (`expect/actual`): iOS aus den `NSLocale`-Daten, Android aus
-  `Locale`. Ob der Android-Aufruf die in den Systemeinstellungen gewählte **Region** (nicht nur Sprache) zuverlässig liefert, ist
-  noch nicht geprüft.
-- `UnitSelection.initialUnit` ist bereits so gebaut und bekommt die gemerkte Einheit und den Regionscode als Parameter.
+**Umsetzung:**
+- `UnitPreferenceStore` (Schnittstelle in `commonMain`: zuletzt gewählte Einheit je `UnitGroup` lesen und setzen) und `DataStoreUnitPreferenceStore` (DataStore, ein Eintrag je Gruppe mit der stabilen Kennung der Einheit). Gruppen ohne Merken (Dosierung) werden weder gespeichert noch geliefert.
+- `InitialUnitResolver` verbindet Speicher, Geräteregion und `UnitSelection`: zuletzt gewählte Einheit, dann Region, dann Standard des Feldes. Er liefert nur eine Einheit, nie einen Zahlenwert.
+- **Noch nicht verdrahtet:** Es gibt keine Oberfläche, die `setLastChosenUnit` beim Wechseln der Einheit aufruft, und keinen zentralen Ort, der den DataStore einmal erzeugt und weitergibt (Entscheidung beim ersten ViewModel, siehe Koin/DI-Frage).
 
 ## Zusammengeführt, um Doppelungen zu vermeiden
 
@@ -287,7 +284,7 @@ Unabhängig davon in der Schicht davor:
   - Ein Blutungszeitraum umfasst mehrere Kalendertage und ist **keine** Eventdauer in Minuten.
   - Vorbereitet sind nur die Bausteine `menstrual_bleeding` (Beginn/Ende) und `bleeding_intensity`, beide vorläufig.
 - **Dauerfelder:** Reduzierung umgesetzt (siehe oben). Offen ist nur die Zwischenblutung, entschieden zusammen mit der Zeitraumlogik.
-- **Einheitenpräferenzen:** DataStore Preferences 1.2.1 ist eingebunden und auf iOS geprüft (Probe-Build). Offen: `UnitPreferenceStore` (Speichern je Einheitengruppe), die Regions-Funktion je Plattform (Android-Region und iOS-API noch nicht geprüft) und der Laufzeittest auf Android.
+- **Einheitenpräferenzen:** Speicher, Vorauswahl und Geräteregion sind umgesetzt und auf iOS (Simulator) getestet. Offen: Laufzeittest auf Android (Region und DataStore), Test auf einem echten iOS-Gerät, die Verdrahtung mit der Oberfläche.
 - **Regionale Voreinstellungen** (`RegionalUnitDefaults`): Maßgeblich ist die **Geräteregion**. Die Zuordnung Region zu Einheit ist ein Vorschlag zur Prüfung.
 - **Einheiten im Auswertungsteil:** Werte in verschiedenen Einheiten werden nicht umgerechnet. Falls Auswertungen sie vergleichen sollen, braucht es dafür eine eigene, ausdrücklich beschlossene Umrechnung.
 - **Körperregion** als Auswahlliste ohne Gruppierung. Eine eigene Feldart `BodyRegion` kommt in Stufe 3.
