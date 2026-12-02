@@ -14,6 +14,7 @@ Produktvision und Entscheidungen: `docs/PROJECT_VISION.md` (maßgeblich bei Konf
 - iOS-Build auf diesem Mac: `export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`,
   solange `xcode-select` auf die Command Line Tools zeigt.
 - Room bleibt bei 2.8.x (stabil). Room 3 ist noch Alpha und wird später geprüft.
+- DataStore Preferences (UI-Einstellungen, z. B. zuletzt gewählte Einheit) steht auf 1.2.1. 1.3.x braucht einen neueren Kotlin-Compiler als 2.2.10 und ist nicht lesbar. Beim Kotlin-Update neu prüfen.
 
 ## Fachliche Leitplanken
 - Kein Diagnosewerkzeug. Keine Kausalbehauptungen, medizinisch vorsichtige Sprache.

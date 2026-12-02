@@ -21,6 +21,8 @@ sqlite = "2.6.2"
 # Datum/Zeit für geteilten Code (java.time gibt es auf iOS nicht)
 kotlinxDatetime = "0.8.0"
 kspVersion = "2.3.8"
+# DataStore Preferences (für UI-Einstellungen wie die zuletzt gewählte Einheit, KMP-fähig ab 1.1.0)
+datastore = "1.2.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -46,6 +48,9 @@ koin-core = { module = "io.insert-koin:koin-core" }
 koin-android = { module = "io.insert-koin:koin-android" }
 koin-androidx-compose = { module = "io.insert-koin:koin-androidx-compose" }
 kotlinx-datetime = { group = "org.jetbrains.kotlinx", name = "kotlinx-datetime", version.ref = "kotlinxDatetime" }
+# DataStore Preferences
+androidx-datastore-core = { group = "androidx.datastore", name = "datastore-core", version.ref = "datastore" }
+androidx-datastore-preferences-core = { group = "androidx.datastore", name = "datastore-preferences-core", version.ref = "datastore" }
 # Tests (Version folgt Kotlin)
 kotlin-test = { group = "org.jetbrains.kotlin", name = "kotlin-test", version.ref = "kotlin" }
 # Icons

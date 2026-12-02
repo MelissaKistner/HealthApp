@@ -232,8 +232,16 @@ Dosierungen sind ausgenommen: weder zuletzt verwendete Dosierungen noch Dosierun
 - Die Seite zeigt Beispiele für **Android und iOS** (`iosMain`), Web und JVM. Eine ausdrückliche Liste der Ziele `iosArm64` und `iosSimulatorArm64` steht dort nicht, das müsste ein Probe-Build zeigen.
 - Abhängigkeiten für `commonMain` laut Seite: `androidx.datastore:datastore-core:1.3.0` und `androidx.datastore:datastore-preferences-core:1.3.0`.
 - Erzeugung: gemeinsame Funktion `createDataStore(storage)`, je Plattform ein anderer `Storage`: Android mit `FileStorage` (Datei im `filesDir`, braucht einen `Context`), iOS mit `OkioStorage` (Datei im Dokumentenverzeichnis über `NSFileManager`, mit `@OptIn(ExperimentalForeignApi::class)`). Das ist dieselbe Aufteilung wie beim Datenbank-Builder.
-- **Nicht geklärt:** Das iOS-Beispiel der Seite benutzt Okio-Klassen (`OkioStorage`, `FileSystem.SYSTEM`). Ob dafür eine zusätzliche Okio-Abhängigkeit in unser Projekt muss, ist auf der Seite nicht aufgelistet und müsste ein Probe-Build zeigen. Die Release-Seite empfiehlt außerdem ab 1.3.0-alpha07 die neuere `DataStore.Builder`-API statt `DataStoreFactory`. Das KMP-Beispiel nutzt noch `DataStoreFactory`. Der Abschnitt der Release-Seite ab etwa Zeichen 39.900 war für die Prüfung nur als Zusammenfassung verfügbar und wurde nicht verwertet.
-- **Einordnung:** DataStore Preferences ist im bestehenden KMP-Projekt mit iOS offiziell nutzbar und passt zur Architektur. Es bleibt eine neue Abhängigkeit (zwei Artefakte) und braucht je Plattform einen kleinen Aufbau. Die Entscheidung dafür liegt bei dir.
+- **Einordnung:** DataStore Preferences ist im bestehenden KMP-Projekt mit iOS offiziell nutzbar und passt zur Architektur.
+
+**Probe-Build (02.12.2026, umgesetzt):**
+
+- **Version:** Nicht 1.3.0, sondern **1.2.1**. DataStore 1.3.0 ist mit einem neueren Kotlin-Compiler gebaut (die iOS-Bibliotheken tragen ABI 2.4.0, unser Kotlin 2.2.10 liest nur bis 2.2.0). Der Build scheiterte mit "incompatible ABI version". 1.2.1 ist die letzte stabile Version der 1.2er-Reihe und läuft mit unserem Kotlin. **Beim Kotlin-Update ist ein Wechsel auf 1.3.x möglich.**
+- **Abhängigkeiten:** `androidx.datastore:datastore-core` und `datastore-preferences-core` (Katalog `gradle/libs.versions.toml`). Okio kommt von selbst mit, es ist keine zusätzliche Einbindung nötig.
+- **Aufbau:** `commonMain`: `createUiPreferencesDataStore(storage)`. `androidMain`: `createAndroidUiPreferencesDataStore(context)` mit Datei im `filesDir`. `iosMain`: `createIosUiPreferencesDataStore()` mit Datei im Dokumentenordner.
+- **Geprüft:** Android, iOS-Simulator und iOS-Gerät (`iosArm64`) kompilieren. Auf dem iOS-Simulator laufen drei Tests (leer, Schreiben und Lesen nach "Neustart", Überschreiben). **Nicht geprüft:** der Laufzeitbetrieb auf Android (nur Kompilierung) und das Verhalten auf einem echten iOS-Gerät.
+- **Regel:** Pro Datei darf es nur **eine** DataStore-Instanz geben. Die App erzeugt sie einmal und gibt sie weiter.
+- Es gibt noch keine Anwendung davon (kein `UnitPreferenceStore`, keine gespeicherte Einheit). Das ist der nächste Schritt.
 
 **Geräteregion (Prüfung 02.12.2026):**
 
@@ -249,7 +257,7 @@ Die Alternativen, falls ihr DataStore nicht wollt:
 | C. Eigene kleine `expect/actual`-Klasse (SharedPreferences, NSUserDefaults) | keine Abhängigkeit, wenig Code | Android braucht einen Context, mehr eigener Code zu pflegen |
 | D. Room-Tabelle `ui_preferences` | keine neue Abhängigkeit | mischt UI-Einstellungen in die Gesundheitsdatenbank |
 
-**Empfehlung bleibt A (DataStore Preferences).**
+**Entscheidung: A (DataStore Preferences 1.2.1), siehe Probe-Build.**
 
 Unabhängig davon in der Schicht davor:
 - Eine kleine Schnittstelle `UnitPreferenceStore` (lesen und schreiben je `UnitGroup`) in `commonMain`, damit die Fachlogik
@@ -279,7 +287,7 @@ Unabhängig davon in der Schicht davor:
   - Ein Blutungszeitraum umfasst mehrere Kalendertage und ist **keine** Eventdauer in Minuten.
   - Vorbereitet sind nur die Bausteine `menstrual_bleeding` (Beginn/Ende) und `bleeding_intensity`, beide vorläufig.
 - **Dauerfelder:** Reduzierung umgesetzt (siehe oben). Offen ist nur die Zwischenblutung, entschieden zusammen mit der Zeitraumlogik.
-- **Einheitenpräferenzen:** DataStore Preferences ist laut Dokumentation nutzbar (stabil 1.3.0, iOS-Beispiel vorhanden). Offen: Entscheidung für die neue Abhängigkeit, ein Probe-Build für iOS (Okio) und die geprüfte Regions-Funktion je Plattform.
+- **Einheitenpräferenzen:** DataStore Preferences 1.2.1 ist eingebunden und auf iOS geprüft (Probe-Build). Offen: `UnitPreferenceStore` (Speichern je Einheitengruppe), die Regions-Funktion je Plattform (Android-Region und iOS-API noch nicht geprüft) und der Laufzeittest auf Android.
 - **Regionale Voreinstellungen** (`RegionalUnitDefaults`): Maßgeblich ist die **Geräteregion**. Die Zuordnung Region zu Einheit ist ein Vorschlag zur Prüfung.
 - **Einheiten im Auswertungsteil:** Werte in verschiedenen Einheiten werden nicht umgerechnet. Falls Auswertungen sie vergleichen sollen, braucht es dafür eine eigene, ausdrücklich beschlossene Umrechnung.
 - **Körperregion** als Auswahlliste ohne Gruppierung. Eine eigene Feldart `BodyRegion` kommt in Stufe 3.
